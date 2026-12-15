@@ -49,6 +49,41 @@ async function refreshWallet() {
   if (error) { console.error("wallet", error); return; }
   $("wallet-balance").textContent = money(data?.balance_cents ?? 0);
 }
+
+function openWalletModal() {
+  if (!currentUser) { openAuth(); return; }
+  $("wallet-modal").hidden = false;
+}
+function closeWalletModal() { $("wallet-modal").hidden = true; }
+async function handleTopupSubmit(event) {
+  event.preventDefault();
+  if (!currentUser) { closeWalletModal(); openAuth(); return; }
+  const formElement = event.currentTarget;
+  const submit = $("topup-submit");
+  const amount = Number(formElement.elements.amount.value);
+  const amountCents = Math.round(amount * 100);
+  if (!Number.isFinite(amount) || amountCents < 100000 || amountCents > 50000000) {
+    toast("La recarga debe ser entre $1.000 y $500.000.");
+    return;
+  }
+  submit.disabled = true;
+  submit.textContent = "Preparando pago…";
+  try {
+    const idempotencyKey = crypto.randomUUID();
+    const { data, error } = await supabase.functions.invoke("mercadopago-topups?action=create", {
+      body: { amount_cents: amountCents, idempotency_key: idempotencyKey },
+      headers: { "x-idempotency-key": idempotencyKey }
+    });
+    if (error) throw error;
+    if (!data?.checkout_url) throw new Error(data?.error || "No se recibió el enlace de pago.");
+    window.location.assign(data.checkout_url);
+  } catch (error) {
+    console.error("No se pudo iniciar la recarga:", error);
+    toast(error.message || "No se pudo iniciar el pago. Intentá nuevamente.");
+    submit.disabled = false;
+    submit.textContent = "Continuar a Mercado Pago";
+  }
+}
 async function loadProductsForAdmin() {
   if (currentUser?.app_metadata?.role !== "admin") return;
   const { data, error } = await supabase.from("products").select("id,name").order("created_at", { ascending: false });
@@ -116,6 +151,7 @@ async function refreshSession(sessionUser) {
   $("auth-open").hidden = !!user;
   $("logout").hidden = !user;
   $("wallet-balance").hidden = !user;
+  $("add-balance").hidden = !user;
   $("account-name").hidden = !user;
   $("account-name").textContent = user?.user_metadata?.display_name || user?.email?.split("@")[0] || "";
   $("admin-nav").hidden = !isAdmin;
@@ -264,7 +300,11 @@ async function handleTestCredit(event) {
     if (submitButton) submitButton.disabled = false;
   }
 }
-$("auth-open").addEventListener("click", () => currentUser ? toast("Tu saldo está visible en la barra superior.") : openAuth());
+$("auth-open").addEventListener("click", () => currentUser ? openWalletModal() : openAuth());
+$("add-balance").addEventListener("click", openWalletModal);
+$("wallet-close").addEventListener("click", closeWalletModal);
+$("wallet-modal").addEventListener("click", (event) => { if (event.target === $("wallet-modal")) closeWalletModal(); });
+$("topup-form").addEventListener("submit", handleTopupSubmit);
 $("auth-close").addEventListener("click", closeAuth);
 $("auth-modal").addEventListener("click", (event) => { if (event.target === $("auth-modal")) closeAuth(); });
 document.querySelectorAll("[data-mode]").forEach((button) => button.addEventListener("click", () => setAuthMode(button.dataset.mode)));
@@ -292,6 +332,15 @@ supabase.auth.onAuthStateChange((event, session) => {
   queueMicrotask(() => refreshSession(session?.user || null));
 });
 await loadAuctions();
+const topupStatus = new URLSearchParams(window.location.search).get("topup");
+if (topupStatus === "success") toast("Estamos verificando tu pago. El saldo se acredita cuando Mercado Pago lo confirma.");
+if (topupStatus === "pending") toast("Tu pago está pendiente. El saldo todavía no está disponible.");
+if (topupStatus === "failure") toast("El pago no se completó. Tu saldo no fue modificado.");
+if (topupStatus) {
+  const cleanUrl = new URL(window.location.href);
+  cleanUrl.searchParams.delete("topup");
+  window.history.replaceState({}, "", cleanUrl);
+}
 realtimeChannel = supabase.channel("public-auctions").on("postgres_changes", { event:"*", schema:"public", table:"auctions" }, () => loadAuctions()).subscribe();
 window.setInterval(() => {
   document.querySelectorAll("[data-countdown]").forEach((node) => {

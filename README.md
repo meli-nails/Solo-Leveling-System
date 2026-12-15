@@ -36,3 +36,23 @@ Migraciones aplicadas en el proyecto Supabase `subastas-ars`:
 - `admin_test_wallet_credit`
 
 La función `place_paid_bid` es SECURITY DEFINER de forma intencional para ejecutar el débito, el registro de puja y la actualización de subasta dentro de una única transacción. Tiene `search_path` vacío, valida `auth.uid()` y no permite ejecución a `anon`/PUBLIC. Solo `authenticated` puede invocarla.
+
+
+## Registro, inicio de sesión y recuperación
+
+- El registro crea la cuenta en Supabase Auth. El trigger `on_auth_user_created` crea automáticamente el perfil y la billetera inicial con saldo cero.
+- Si la confirmación de correo está habilitada, el usuario debe abrir el enlace recibido antes de iniciar sesión.
+- El inicio de sesión usa correo y contraseña mediante Supabase Auth.
+- “¿Olvidaste tu contraseña?” envía un enlace de recuperación y permite guardar una contraseña nueva al regresar al sitio.
+- En Supabase Dashboard → Authentication → URL Configuration, agregar la URL de GitHub Pages como Redirect URL permitida: `https://meli-nails.github.io/Solo-Leveling-System/`. Confirmar que sea la URL de publicación efectiva antes de probar los correos.
+
+## Acceso de administrador
+
+El panel se muestra únicamente cuando el usuario tiene el claim seguro `app_metadata.role = admin`. No se utiliza `user_metadata`, porque el usuario puede modificar sus propios metadatos.
+
+Para habilitar la cuenta administradora inicial:
+1. Registrarse normalmente en la web y confirmar el correo si Supabase lo solicita.
+2. Compartir únicamente el correo electrónico de esa cuenta con el responsable del proyecto.
+3. El responsable asigna el rol desde un entorno administrativo seguro de Supabase (nunca desde el navegador). Luego cerrar sesión y volver a ingresar para renovar el JWT.
+
+El panel permite crear productos, publicar subastas, acreditar saldo de prueba, consultar métricas y revisar las últimas pujas. El crédito es simulado: no habilita depósitos ni pagos reales.

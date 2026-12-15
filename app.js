@@ -111,27 +111,27 @@ function renderAuctions() {
     const live = auction.status === "live" && remaining.seconds > 0;
     const status = live ? "EN VIVO" : auction.status === "ended" || remaining.seconds === 0 ? "FINALIZADA" : "PROGRAMADA";
     const image = product.image_url
-      ? \`<img src="\${escapeHtml(product.image_url)}" alt="\${escapeHtml(product.name)}" loading="lazy">\`
+      ? \`<img src="${escapeHtml(product.image_url)}" alt="${escapeHtml(product.name)}" loading="lazy">\`
       : '<span class="auction-placeholder" aria-hidden="true">✦</span>';
     const bidCount = Number(auction.total_bids || 0);
     const bidCost = money(auction.bid_cost_cents);
 
     return \`<article class="auction-card">
       <div class="auction-image">
-        \${image}
-        <span class="auction-time \${live ? "" : "ended"}" data-countdown="\${auction.id}">\${clockIcon}<span>\${remaining.label}</span></span>
+        ${image}
+        <span class="auction-time ${live ? "" : "ended"}">${clockIcon}<span data-countdown="${auction.id}">${remaining.label}</span></span>
       </div>
       <div class="auction-body">
-        <div class="auction-meta"><span>\${escapeHtml(product.category || "DESTACADA")}</span><span class="\${live ? "status-live" : ""}">\${status}</span></div>
-        <h3>\${escapeHtml(product.name)}</h3>
-        <p class="auction-description">\${escapeHtml(product.description || "Descubrí esta oportunidad y consultá las condiciones antes de participar.")}</p>
+        <div class="auction-meta"><span>${escapeHtml(product.category || "DESTACADA")}</span><span class="${live ? "status-live" : ""}">${status}</span></div>
+        <h3>${escapeHtml(product.name)}</h3>
+        <p class="auction-description">${escapeHtml(product.description || "Descubrí esta oportunidad y consultá las condiciones antes de participar.")}</p>
         <div class="auction-numbers">
-          <strong>\${money(auction.current_price_cents)}</strong>
-          <span class="current-bid">\${bidCount} \${bidCount === 1 ? "puja registrada" : "pujas registradas"}</span>
+          <strong>${money(auction.current_price_cents)}</strong>
+          <span class="current-bid">${bidCount} ${bidCount === 1 ? "puja registrada" : "pujas registradas"}</span>
         </div>
-        \${status === "FINALIZADA" ? \`<p class="auction-result">\${auction.winner_id ? "Subasta finalizada. Hay un ganador definido." : "Subasta finalizada sin pujas."}</p>\` : ""}
-        <button class="button bid-button" data-bid="\${auction.id}" \${live ? "" : "disabled"}>\${live ? "Pujar ahora" : status}</button>
-        <p class="bid-cost">Cada puja cuesta <b>\${bidCost}</b> y se cobra aunque no ganes.</p>
+        ${status === "FINALIZADA" ? \`<p class="auction-result">${auction.winner_id ? "Subasta finalizada. Hay un ganador definido." : "Subasta finalizada sin pujas."}</p>\` : ""}
+        <button class="button bid-button" data-bid="${auction.id}" ${live ? "" : "disabled"}>${live ? "Pujar ahora" : status}</button>
+        <p class="bid-cost">Cada puja cuesta <b>${bidCost}</b> y se cobra aunque no ganes.</p>
       </div>
     </article>\`;
   }).join("");

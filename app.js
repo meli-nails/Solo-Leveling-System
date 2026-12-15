@@ -1,32 +1,211 @@
-import {STORAGE_KEY,ATTRIBUTES,TRIALS,freshState,normalizeState,createDailyQuests,localDay,levelRequirement,submitQuest,answerTrial,rotateDay,rankFor} from "./index.js";
-const $=id=>document.getElementById(id);
-let state=loadState(),activeMission=null,audio;
-function loadState(){try{return normalizeState(JSON.parse(localStorage.getItem(STORAGE_KEY)))}catch{return normalizeState(null)}}
-function save(){localStorage.setItem(STORAGE_KEY,JSON.stringify(state))}
-function log(text,type="system"){state.history.unshift({text,type,at:new Date().toISOString()});state.history=state.history.slice(0,30)}
-function toast(message){const node=$("toast");node.textContent=message;node.classList.add("show");setTimeout(()=>node.classList.remove("show"),2600)}
-function sound(freq=560){if(!state.sound)return;try{audio=audio||new(window.AudioContext||window.webkitAudioContext)();const o=audio.createOscillator(),g=audio.createGain();o.type="sine";o.frequency.value=freq;g.gain.setValueAtTime(.035,audio.currentTime);g.gain.exponentialRampToValueAtTime(.001,audio.currentTime+.22);o.connect(g);g.connect(audio.destination);o.start();o.stop(audio.currentTime+.22)}catch{}}
-function safe(text){return String(text).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
-function render(){const rank=rankFor(state.level),need=levelRequirement(state.level),declared=state.missions.filter(m=>m.status==="declared").length,done=state.missions.filter(m=>m.status==="approved").length;
- $("rank-seal").textContent=rank;$("rank-label").textContent=rank+"-RANK // "+({E:"AWAKENING PENDING",D:"APPRENTICE HUNTER",C:"ADVANCED HUNTER",B:"ELITE HUNTER",A:"MASTER HUNTER",S:"MONARCH CLASS"}[rank]);$("level-number").textContent=String(state.level).padStart(2,"0");
- $("xp-value").textContent=state.xp;$("xp-required").textContent="/ "+need+" EXP";$("xp-left").textContent=(need-state.xp)+" EXP TO NEXT LEVEL";$("xp-fill").style.width=Math.min(100,state.xp/need*100)+"%";$("streak-value").textContent=String(state.streak).padStart(2,"0");
- $("quest-count").textContent=done+"/"+state.missions.length;$("total-exp").textContent=state.totalXp;$("approved-count").textContent=state.approved;$("failed-count").textContent=state.failed;$("free-points").textContent=state.points;
- $("mission-list").innerHTML=state.missions.map(m=>{const status=m.status||"assigned";const label={assigned:"AVAILABLE",declared:"PENDING REVIEW",approved:"APPROVED",failed:"FAILED"}[status];return `<article class="mission-card ${status}"><div class="mission-top"><span class="mission-category">${safe(m.category)}</span><span class="mission-status">${label}</span></div><h3>${safe(m.title)}</h3><p>${safe(m.description)}</p><div class="mission-proof"><span>⌑ REQUIRED RECORD</span><b>${safe(m.proof)}</b></div><div class="mission-bottom"><span class="mission-deadline">◷ ${safe(m.deadline)}</span><strong>+${m.reward} EXP</strong></div><button class="quest-action" data-quest="${m.id}" ${status!=="assigned"?"disabled":""}>${status==="assigned"?"PRESENTAR EVIDENCIA":status==="declared"?"DECLARACIÓN REGISTRADA":status==="approved"?"MISIÓN VALIDADA":"MISIÓN CERRADA"}</button></article>`}).join("");
- $("attribute-list").innerHTML=ATTRIBUTES.map(a=>`<div class="attribute-row"><div class="attribute-name"><span>${safe(a)}</span><b>${state.stats[a]}</b></div><div class="attribute-track"><i style="width:${Math.min(100,state.stats[a]*2)}%"></i></div>${state.points?'<button data-stat="'+a+'" class="spend-point">+ ASIGNAR PUNTO</button>':""}</div>`).join("");
- $("history-list").innerHTML=state.history.length?state.history.slice(0,8).map(h=>`<div class="log-entry"><i></i><div><p>${safe(h.text)}</p><small>${new Date(h.at).toLocaleString("es-AR",{day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"})}</small></div></div>`).join(""):'<p class="empty-state">No hay registros disponibles.</p>';
- renderTrial();
+import { createClient } from "https://esm.sh/@supabase/supabase-js@2.57.0";
+
+const SUPABASE_URL = "https://vrdvgfgwrdmoldzheefg.supabase.co";
+const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_-kmpycDOEtzxYmtG8FKv-w_9ZyGmteK";
+const supabase = createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
+const $ = (id) => document.getElementById(id);
+const money = (cents) => new Intl.NumberFormat("es-AR", { style: "currency", currency: "ARS", maximumFractionDigits: 2 }).format((Number(cents) || 0) / 100);
+const escapeHtml = (value = "") => String(value).replace(/[&<>"']/g, (c) => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
+let currentUser = null;
+let auctions = [];
+let authMode = "login";
+let realtimeChannel = null;
+
+function toast(message) {
+  const node = $("toast");
+  node.textContent = message;
+  node.classList.add("show");
+  window.clearTimeout(toast.timer);
+  toast.timer = window.setTimeout(() => node.classList.remove("show"), 3200);
 }
-function renderTrial(){const today=localDay();if(state.trial.date===today&&state.trial.answered){$("trial-question").textContent=state.trial.correct?"PRUEBA SUPERADA. El conocimiento se demuestra con comprensión.":"PRUEBA NO SUPERADA. El Sistema registró el resultado."; $("trial-options").innerHTML="";$("trial-feedback").textContent=state.trial.explanation||"La prueba puede volver a aparecer en el próximo ciclo.";return}
- let index=state.trial.date===today&&state.trial.question!==null?state.trial.question:Math.floor(Math.random()*TRIALS.length);state.trial={date:today,question:index,answered:false};const t=TRIALS[index];$("trial-question").textContent=t.q;$("trial-options").innerHTML=t.a.map((a,i)=>`<button class="trial-option" data-answer="${i}">${String.fromCharCode(65+i)}. ${safe(a)}</button>`).join("");$("trial-feedback").textContent="Una respuesta correcta demuestra conocimiento, no cumplimiento de las misiones físicas.";
+function setAuthMessage(message, isError = false) {
+  $("auth-message").textContent = message;
+  $("auth-message").style.color = isError ? "#ff9aa9" : "#ffe09a";
 }
-function openEvidence(id){activeMission=state.missions.find(m=>m.id===id);if(!activeMission)return;$("modal-mission-title").textContent=activeMission.title+" // "+activeMission.category;$("evidence-note").value="";$("evidence-file").value="";$("file-hint").textContent="No se sube a ningún servidor en esta versión.";$("evidence-modal").hidden=false}
-function closeEvidence(){$("evidence-modal").hidden=true;activeMission=null}
-$("mission-list").addEventListener("click",e=>{const b=e.target.closest("[data-quest]");if(b&&!b.disabled)openEvidence(b.dataset.quest)});
-$("submit-evidence").addEventListener("click",()=>{if(!activeMission)return;const file=$("evidence-file").files[0];const result=submitQuest(state,activeMission.id,$("evidence-note").value,file);if(!result.ok){toast(result.error);return}save();closeEvidence();render();sound(440);toast("DECLARACIÓN REGISTRADA · EXP NO ASIGNADA")});
-$("modal-close").addEventListener("click",closeEvidence);$("cancel-submit").addEventListener("click",closeEvidence);$("evidence-modal").addEventListener("click",e=>{if(e.target===$("evidence-modal"))closeEvidence()});
-$("evidence-file").addEventListener("change",()=>{const f=$("evidence-file").files[0];$("file-hint").textContent=f?f.name+" · "+Math.ceil(f.size/1024)+" KB · archivo local":"No se sube a ningún servidor en esta versión."});
-$("trial-options").addEventListener("click",e=>{const b=e.target.closest("[data-answer]");if(!b)return;const result=answerTrial(state,state.trial.question,Number(b.dataset.answer));$("trial-feedback").textContent=result.explanation;log(result.correct?"Prueba de juicio superada":"Prueba de juicio fallida","trial");save();render();sound(result.correct?760:240);toast(result.correct?"PRUEBA SUPERADA":"RESPUESTA INCORRECTA")});
-$("attribute-list").addEventListener("click",e=>{const b=e.target.closest("[data-stat]");if(!b||state.points<1)return;state.stats[b.dataset.stat]++;state.points--;log("Punto asignado a "+b.dataset.stat);save();render();sound(680)});
-$("sound-toggle").addEventListener("click",()=>{state.sound=!state.sound;$("sound-toggle").textContent=state.sound?"♫":"♪";save();toast(state.sound?"SISTEMA DE AUDIO ACTIVO":"SISTEMA DE AUDIO SILENCIADO")});
-function tick(){const now=new Date();$("clock").textContent=now.toLocaleTimeString("es-AR");$("deadline-label").textContent="DAILY CYCLE // "+now.toLocaleDateString("es-AR",{day:"2-digit",month:"short"}).toUpperCase()+" · RESET 00:00";if(rotateDay(state)){save();render();toast("NUEVO CICLO DIARIO INICIADO")}}
-if(!state.missions.length)state.missions=createDailyQuests();tick();setInterval(tick,1000);render();save();
+function setAuthMode(mode) {
+  authMode = mode;
+  document.querySelectorAll("[data-mode]").forEach((button) => button.classList.toggle("active", button.dataset.mode === mode));
+  $("auth-title").textContent = mode === "login" ? "Ingresá y participá" : "Creá tu cuenta";
+  $("auth-submit").textContent = mode === "login" ? "Ingresar" : "Crear cuenta";
+  $("name-field").hidden = mode !== "signup";
+  $("auth-form").elements.password.autocomplete = mode === "login" ? "current-password" : "new-password";
+  setAuthMessage("");
+}
+function openAuth() { $("auth-modal").hidden = false; setAuthMode("login"); }
+function closeAuth() { $("auth-modal").hidden = true; }
+
+async function refreshWallet() {
+  if (!currentUser) return;
+  const { data, error } = await supabase.from("wallets").select("balance_cents").eq("user_id", currentUser.id).maybeSingle();
+  if (error) { console.error("wallet", error); return; }
+  $("wallet-balance").textContent = money(data?.balance_cents ?? 0);
+}
+async function loadProductsForAdmin() {
+  if (currentUser?.app_metadata?.role !== "admin") return;
+  const { data, error } = await supabase.from("products").select("id,name").order("created_at", { ascending: false });
+  if (error) { console.error(error); return; }
+  $("product-select").innerHTML = data?.length
+    ? data.map((product) => `<option value="${product.id}">${escapeHtml(product.name)}</option>`).join("")
+    : '<option value="">Primero creá un producto</option>';
+}
+function formatRemaining(endsAt) {
+  const seconds = Math.max(0, Math.floor((new Date(endsAt).getTime() - Date.now()) / 1000));
+  const minutes = Math.floor(seconds / 60);
+  return { seconds, label: minutes > 0 ? `${String(minutes).padStart(2,"0")}:${String(seconds % 60).padStart(2,"0")}` : `00:${String(seconds).padStart(2,"0")}` };
+}
+function renderAuctions() {
+  const grid = $("auction-grid");
+  const visible = auctions.filter((auction) => auction.products);
+  $("auction-empty").hidden = visible.length > 0;
+  if (!visible.length) { grid.innerHTML = ""; return; }
+  grid.innerHTML = visible.map((auction) => {
+    const product = auction.products;
+    const remaining = auction.ends_at ? formatRemaining(auction.ends_at) : { seconds: 0, label: "—" };
+    const live = auction.status === "live" && remaining.seconds > 0;
+    const status = live ? "EN VIVO" : auction.status === "ended" || remaining.seconds === 0 ? "FINALIZADA" : "PROGRAMADA";
+    const image = product.image_url ? `<img src="${escapeHtml(product.image_url)}" alt="${escapeHtml(product.name)}" loading="lazy">` : '<span class="auction-placeholder">✦</span>';
+    return `<article class="auction-card">
+      <div class="auction-image">${image}</div>
+      <div class="auction-body">
+        <div class="auction-meta"><span>${escapeHtml(product.category || "DESTACADA")}</span><span class="${live ? "status-live" : ""}">${status}</span></div>
+        <h3>${escapeHtml(product.name)}</h3>
+        <p class="auction-description">${escapeHtml(product.description || "Descubrí esta oportunidad y consultá las condiciones antes de participar.")}</p>
+        <div class="auction-numbers">
+          <div class="price"><small>PRECIO ACTUAL</small><strong>${money(auction.current_price_cents)}</strong></div>
+          <div><small>TIEMPO RESTANTE</small><strong class="countdown" data-countdown="${auction.id}">${remaining.label}</strong></div>
+        </div>
+        <p class="bid-cost">Cada puja cuesta <b>${money(auction.bid_cost_cents)}</b> y aumenta el precio ${money(auction.bid_increment_cents)}. Se cobra aunque no ganes.</p>
+        <button class="button bid-button" data-bid="${auction.id}" ${live && currentUser ? "" : "disabled"}>${!currentUser ? "Ingresá para participar" : live ? "Hacer una puja" : status}</button>
+      </div>
+    </article>`;
+  }).join("");
+}
+async function loadAuctions() {
+  const { data, error } = await supabase.from("auctions")
+    .select("id,status,ends_at,current_price_cents,bid_increment_cents,bid_cost_cents,total_bids,products(id,name,description,image_url,category)")
+    .in("status", ["scheduled", "live", "ended"]).order("created_at", { ascending: false });
+  if (error) {
+    console.error("auctions", error);
+    $("auction-grid").innerHTML = '<div class="empty-state">No se pudieron cargar las subastas. Intentá recargar la página.</div>';
+    return;
+  }
+  auctions = data || [];
+  renderAuctions();
+}
+async function refreshSession(user) {
+  currentUser = user;
+  $("auth-open").hidden = !!user;
+  $("logout").hidden = !user;
+  $("wallet-balance").hidden = !user;
+  $("admin-panel").hidden = user?.app_metadata?.role !== "admin";
+  if (user) { await refreshWallet(); await loadProductsForAdmin(); }
+  else $("auth-open").textContent = "Ingresar";
+  renderAuctions();
+}
+async function handleAuthSubmit(event) {
+  event.preventDefault();
+  const form = new FormData(event.currentTarget);
+  const email = String(form.get("email") || "").trim();
+  const password = String(form.get("password") || "");
+  const submit = $("auth-submit");
+  submit.disabled = true;
+  setAuthMessage("Procesando…");
+  try {
+    if (authMode === "signup") {
+      const display_name = String(form.get("display_name") || "").trim();
+      const { data, error } = await supabase.auth.signUp({ email, password, options: { data: { display_name } } });
+      if (error) throw error;
+      setAuthMessage(data.session ? "Cuenta creada. Ya podés participar." : "Cuenta creada. Revisá tu correo para confirmar el registro.");
+      if (data.session) closeAuth();
+    } else {
+      const { error } = await supabase.auth.signInWithPassword({ email, password });
+      if (error) throw error;
+      closeAuth(); toast("Sesión iniciada correctamente.");
+    }
+  } catch (error) { setAuthMessage(error.message || "No se pudo completar el acceso.", true); }
+  finally { submit.disabled = false; }
+}
+async function handleBid(auctionId, button) {
+  if (!currentUser) { openAuth(); return; }
+  button.disabled = true;
+  const original = button.textContent;
+  button.textContent = "Registrando puja…";
+  try {
+    const { data, error } = await supabase.rpc("place_paid_bid", { p_auction_id: auctionId });
+    if (error) throw error;
+    toast(`¡Puja registrada! Nuevo precio: ${money(data.new_price_cents)}`);
+    await Promise.all([loadAuctions(), refreshWallet()]);
+  } catch (error) {
+    toast(error.message || "No se pudo registrar la puja.");
+    button.textContent = original;
+    button.disabled = false;
+  }
+}
+async function handleProductCreate(event) {
+  event.preventDefault();
+  const form = new FormData(event.currentTarget);
+  const payload = { name:String(form.get("name")).trim(), description:String(form.get("description") || "").trim(), image_url:String(form.get("image_url") || "").trim() || null, category:String(form.get("category") || "").trim() || null, is_active:true, created_by:currentUser.id };
+  const { data, error } = await supabase.from("products").insert(payload).select("id").single();
+  if (error) { toast(error.message); return; }
+  event.currentTarget.reset();
+  await loadProductsForAdmin();
+  $("product-select").value = data.id;
+  toast("Producto creado y publicado.");
+}
+async function handleAuctionCreate(event) {
+  event.preventDefault();
+  const form = new FormData(event.currentTarget);
+  const product_id = String(form.get("product_id") || "");
+  const bidCost = Number(form.get("bid_cost"));
+  const duration = Number(form.get("duration"));
+  if (!product_id || !Number.isFinite(bidCost) || bidCost <= 0 || !Number.isInteger(duration) || duration < 1 || duration > 10080) { toast("Revisá el producto, el costo por puja y la duración."); return; }
+  const startsAt = new Date();
+  const endsAt = new Date(startsAt.getTime() + duration * 60_000);
+  const { error } = await supabase.from("auctions").insert({ product_id, status:"live", starts_at:startsAt.toISOString(), ends_at:endsAt.toISOString(), starting_price_cents:0, current_price_cents:0, bid_increment_cents:1, bid_cost_cents:Math.round(bidCost*100), bid_extension_seconds:10, created_by:currentUser.id });
+  if (error) { toast(error.message); return; }
+  event.currentTarget.reset();
+  event.currentTarget.elements.duration.value = "60";
+  await loadAuctions();
+  toast("Subasta publicada.");
+  $("subastas").scrollIntoView({ behavior:"smooth" });
+}
+async function handleTestCredit(event) {
+  event.preventDefault();
+  const form = new FormData(event.currentTarget);
+  const amount = Number(form.get("amount"));
+  if (!Number.isFinite(amount) || amount <= 0) { toast("Ingresá un importe válido."); return; }
+  const { data, error } = await supabase.rpc("admin_credit_test_wallet", { p_user_id:String(form.get("user_id")).trim(), p_amount_cents:Math.round(amount*100), p_reason:String(form.get("reason") || "Saldo de prueba").trim() });
+  if (error) { toast(error.message); return; }
+  event.currentTarget.reset();
+  toast(`Crédito de prueba aplicado. Saldo: ${money(data.balance_cents)}`);
+}
+$("auth-open").addEventListener("click", () => currentUser ? toast("Tu saldo está visible en la barra superior.") : openAuth());
+$("auth-close").addEventListener("click", closeAuth);
+$("auth-modal").addEventListener("click", (event) => { if (event.target === $("auth-modal")) closeAuth(); });
+document.querySelectorAll("[data-mode]").forEach((button) => button.addEventListener("click", () => setAuthMode(button.dataset.mode)));
+$("auth-form").addEventListener("submit", handleAuthSubmit);
+$("logout").addEventListener("click", async () => { const { error } = await supabase.auth.signOut(); if (error) toast(error.message); else toast("Sesión cerrada."); });
+$("auction-grid").addEventListener("click", (event) => { const button = event.target.closest("[data-bid]"); if (button) handleBid(button.dataset.bid, button); });
+$("product-form").addEventListener("submit", handleProductCreate);
+$("auction-form").addEventListener("submit", handleAuctionCreate);
+$("credit-form").addEventListener("submit", handleTestCredit);
+$("year").textContent = new Date().getFullYear();
+
+supabase.auth.onAuthStateChange((_event, session) => { queueMicrotask(() => refreshSession(session?.user || null)); });
+const { data: sessionData } = await supabase.auth.getSession();
+await refreshSession(sessionData.session?.user || null);
+await loadAuctions();
+realtimeChannel = supabase.channel("public-auctions").on("postgres_changes", { event:"*", schema:"public", table:"auctions" }, () => loadAuctions()).subscribe();
+window.setInterval(() => {
+  document.querySelectorAll("[data-countdown]").forEach((node) => {
+    const auction = auctions.find((item) => item.id === node.dataset.countdown);
+    if (!auction?.ends_at) return;
+    const remaining = formatRemaining(auction.ends_at);
+    node.textContent = remaining.label;
+    if (remaining.seconds <= 0) {
+      const button = node.closest(".auction-card")?.querySelector("[data-bid]");
+      if (button) { button.disabled = true; button.textContent = "FINALIZADA"; }
+    }
+  });
+}, 1000);
+window.addEventListener("beforeunload", () => { if (realtimeChannel) supabase.removeChannel(realtimeChannel); });

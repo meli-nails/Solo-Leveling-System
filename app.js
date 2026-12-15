@@ -192,41 +192,77 @@ async function handleBid(auctionId, button) {
 }
 async function handleProductCreate(event) {
   event.preventDefault();
-  const form = new FormData(event.currentTarget);
-  const payload = { name:String(form.get("name")).trim(), description:String(form.get("description") || "").trim(), image_url:String(form.get("image_url") || "").trim() || null, category:String(form.get("category") || "").trim() || null, is_active:true, created_by:currentUser.id };
-  const { data, error } = await supabase.from("products").insert(payload).select("id").single();
-  if (error) { toast(error.message); return; }
-  event.currentTarget.reset();
-  await loadProductsForAdmin();
-  $("product-select").value = data.id;
-  toast("Producto creado y publicado.");
+  const formElement = event.currentTarget;
+  const submitButton = event.submitter || formElement.querySelector('button[type="submit"],button:not([type])');
+  if (submitButton) submitButton.disabled = true;
+  try {
+    const form = new FormData(formElement);
+    const payload = { name:String(form.get("name")).trim(), description:String(form.get("description") || "").trim(), image_url:String(form.get("image_url") || "").trim() || null, category:String(form.get("category") || "").trim() || null, is_active:true, created_by:currentUser.id };
+    const { data, error } = await supabase.from("products").insert(payload).select("id").single();
+    if (error) throw error;
+    formElement.reset();
+    await loadProductsForAdmin();
+    $("product-select").value = data.id;
+    toast("Producto creado y publicado.");
+  } catch (error) {
+    console.error("No se pudo crear el producto:", error);
+    toast(error.message || "No se pudo crear el producto.");
+  } finally {
+    if (submitButton) submitButton.disabled = false;
+  }
 }
 async function handleAuctionCreate(event) {
   event.preventDefault();
-  const form = new FormData(event.currentTarget);
-  const product_id = String(form.get("product_id") || "");
-  const bidCost = Number(form.get("bid_cost"));
-  const duration = Number(form.get("duration"));
-  if (!product_id || !Number.isFinite(bidCost) || bidCost <= 0 || !Number.isInteger(duration) || duration < 1 || duration > 10080) { toast("Revisá el producto, el costo por puja y la duración."); return; }
-  const startsAt = new Date();
-  const endsAt = new Date(startsAt.getTime() + duration * 60_000);
-  const { error } = await supabase.from("auctions").insert({ product_id, status:"live", starts_at:startsAt.toISOString(), ends_at:endsAt.toISOString(), starting_price_cents:0, current_price_cents:0, bid_increment_cents:1, bid_cost_cents:Math.round(bidCost*100), bid_extension_seconds:10, created_by:currentUser.id });
-  if (error) { toast(error.message); return; }
-  event.currentTarget.reset();
-  event.currentTarget.elements.duration.value = "60";
-  await loadAuctions();
-  toast("Subasta publicada.");
-  $("subastas").scrollIntoView({ behavior:"smooth" });
+  const formElement = event.currentTarget;
+  const submitButton = event.submitter || formElement.querySelector('button[type="submit"],button:not([type])');
+  if (submitButton) submitButton.disabled = true;
+  try {
+    const form = new FormData(formElement);
+    const product_id = String(form.get("product_id") || "");
+    const bidCost = Number(form.get("bid_cost"));
+    const duration = Number(form.get("duration"));
+    if (!product_id || !Number.isFinite(bidCost) || bidCost <= 0 || !Number.isInteger(duration) || duration < 1 || duration > 10080) {
+      toast("Revisá el producto, el costo por puja y la duración.");
+      return;
+    }
+    const startsAt = new Date();
+    const endsAt = new Date(startsAt.getTime() + duration * 60_000);
+    const { error } = await supabase.from("auctions").insert({ product_id, status:"live", starts_at:startsAt.toISOString(), ends_at:endsAt.toISOString(), starting_price_cents:0, current_price_cents:0, bid_increment_cents:1, bid_cost_cents:Math.round(bidCost*100), bid_extension_seconds:10, created_by:currentUser.id });
+    if (error) throw error;
+    formElement.reset();
+    formElement.elements.duration.value = "60";
+    await loadAuctions();
+    toast("Subasta publicada.");
+    $("subastas").scrollIntoView({ behavior:"smooth" });
+  } catch (error) {
+    console.error("No se pudo publicar la subasta:", error);
+    toast(error.message || "No se pudo publicar la subasta.");
+  } finally {
+    if (submitButton) submitButton.disabled = false;
+  }
 }
 async function handleTestCredit(event) {
   event.preventDefault();
-  const form = new FormData(event.currentTarget);
-  const amount = Number(form.get("amount"));
-  if (!Number.isFinite(amount) || amount <= 0) { toast("Ingresá un importe válido."); return; }
-  const { data, error } = await supabase.rpc("admin_credit_test_wallet", { p_user_id:String(form.get("user_id")).trim(), p_amount_cents:Math.round(amount*100), p_reason:String(form.get("reason") || "Saldo de prueba").trim() });
-  if (error) { toast(error.message); return; }
-  event.currentTarget.reset();
-  toast(`Crédito de prueba aplicado. Saldo: ${money(data.balance_cents)}`);
+  const formElement = event.currentTarget;
+  const submitButton = event.submitter || formElement.querySelector('button[type="submit"],button:not([type])');
+  if (submitButton) submitButton.disabled = true;
+  try {
+    const form = new FormData(formElement);
+    const amount = Number(form.get("amount"));
+    if (!Number.isFinite(amount) || amount <= 0) {
+      toast("Ingresá un importe válido.");
+      return;
+    }
+    const { data, error } = await supabase.rpc("admin_credit_test_wallet", { p_user_id:String(form.get("user_id")).trim(), p_amount_cents:Math.round(amount*100), p_reason:String(form.get("reason") || "Saldo de prueba").trim() });
+    if (error) throw error;
+    formElement.reset();
+    toast(`Crédito de prueba aplicado. Saldo: ${money(data.balance_cents)}`);
+  } catch (error) {
+    console.error("No se pudo acreditar el saldo de prueba:", error);
+    toast(error.message || "No se pudo acreditar el saldo de prueba.");
+  } finally {
+    if (submitButton) submitButton.disabled = false;
+  }
 }
 $("auth-open").addEventListener("click", () => currentUser ? toast("Tu saldo está visible en la barra superior.") : openAuth());
 $("auth-close").addEventListener("click", closeAuth);

@@ -277,29 +277,6 @@ async function handleAuctionCreate(event) {
     if (submitButton) submitButton.disabled = false;
   }
 }
-async function handleTestCredit(event) {
-  event.preventDefault();
-  const formElement = event.currentTarget;
-  const submitButton = event.submitter || formElement.querySelector('button[type="submit"],button:not([type])');
-  if (submitButton) submitButton.disabled = true;
-  try {
-    const form = new FormData(formElement);
-    const amount = Number(form.get("amount"));
-    if (!Number.isFinite(amount) || amount <= 0) {
-      toast("Ingresá un importe válido.");
-      return;
-    }
-    const { data, error } = await supabase.rpc("admin_credit_test_wallet", { p_user_id:String(form.get("user_id")).trim(), p_amount_cents:Math.round(amount*100), p_reason:String(form.get("reason") || "Saldo de prueba").trim() });
-    if (error) throw error;
-    formElement.reset();
-    toast(`Crédito de prueba aplicado. Saldo: ${money(data.balance_cents)}`);
-  } catch (error) {
-    console.error("No se pudo acreditar el saldo de prueba:", error);
-    toast(error.message || "No se pudo acreditar el saldo de prueba.");
-  } finally {
-    if (submitButton) submitButton.disabled = false;
-  }
-}
 $("auth-open").addEventListener("click", () => currentUser ? openWalletModal() : openAuth());
 $("add-balance").addEventListener("click", openWalletModal);
 $("wallet-close").addEventListener("click", closeWalletModal);

@@ -2,73 +2,204 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#101020">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0b0d18">
 <meta name="application-name" content="Pujalo">
-<meta name="build-version" content="pujalo-wallet-topups-20261215-9">
-<meta name="description" content="Subastas en vivo. Participá con reglas claras y precios transparentes.">
-<title>Pujalo — Subastas en vivo</title>
+<meta name="build-version" content="pujalo-reference-20261215-10">
+<meta name="description" content="Participá en subastas online, seguí cada puja en vivo y descubrí grandes oportunidades.">
+<title>Pujalo — Subastas online</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=pujalo-wallet-topups-20261215-9">
+<link rel="stylesheet" href="styles.css?v=pujalo-reference-20261215-10">
 </head>
 <body>
-<div class="ambient ambient-one"></div><div class="ambient ambient-two"></div>
 <header class="topbar">
-  <a class="brand" href="#"><span class="brand-mark">P</span><span>pujalo<span class="brand-dot">.</span></span></a>
-  <nav><a href="#subastas">Subastas</a><a href="#como-funciona">Cómo funciona</a><a id="admin-nav" href="#admin-panel" hidden>Administración</a></nav>
+  <a class="brand" href="#inicio" aria-label="Pujalo, inicio">
+    <svg class="brand-symbol" viewBox="0 0 48 48" aria-hidden="true">
+      <path d="M7 39h28M12 34h23M17 29h18" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round"/>
+      <g transform="rotate(-43 26 16)" fill="currentColor">
+        <rect x="18" y="4" width="16" height="9" rx="2"/>
+        <rect x="21" y="14" width="10" height="16" rx="2"/>
+        <rect x="17" y="29" width="18" height="7" rx="2"/>
+      </g>
+    </svg>
+    <span>Pujalo</span>
+  </a>
+
+  <nav class="desktop-nav" aria-label="Navegación principal">
+    <a class="nav-active" href="#inicio">Inicio</a>
+    <a href="#subastas">Subastas</a>
+    <a href="#como-funciona">Cómo funciona</a>
+    <a href="#reglas">Preguntas</a>
+    <a id="admin-nav" href="#admin-panel" hidden>Administración</a>
+  </nav>
+
   <div class="account-area">
-    <a id="admin-shortcut" class="button button-ghost" href="#admin-panel" hidden>Admin</a><span id="account-name" class="account-name" hidden></span><span id="wallet-balance" class="wallet-balance" hidden>$ 0</span><button id="add-balance" class="button button-secondary" hidden>+ Cargar saldo</button>
-    <button id="auth-open" class="button button-outline">Ingresar</button>
-    <button id="logout" class="button button-ghost" hidden>Salir</button>
+    <a id="admin-shortcut" class="button button-quiet" href="#admin-panel" hidden>Admin</a>
+    <span id="account-name" class="account-name" hidden></span>
+    <span id="wallet-balance" class="wallet-balance" hidden>$ 0</span>
+    <button id="add-balance" class="button button-wallet" hidden>+ Cargar saldo</button>
+    <button id="auth-open" class="button button-login" type="button">Iniciar sesión</button>
+    <button id="signup-open" class="button button-register" type="button">Registrarse</button>
+    <button id="logout" class="button button-quiet" type="button" hidden>Salir</button>
+    <button id="mobile-menu-toggle" class="mobile-menu-toggle" type="button" aria-label="Abrir menú" aria-expanded="false" aria-controls="mobile-menu">
+      <span></span><span></span><span></span>
+    </button>
+  </div>
+
+  <div id="mobile-menu" class="mobile-menu" hidden>
+    <a href="#inicio">Inicio</a>
+    <a href="#subastas">Subastas</a>
+    <a href="#como-funciona">Cómo funciona</a>
+    <a href="#reglas">Preguntas y reglas</a>
+    <a id="mobile-admin-nav" href="#admin-panel" hidden>Administración</a>
+    <button id="mobile-logout" type="button" hidden>Cerrar sesión</button>
   </div>
 </header>
+
 <main>
-<section class="hero">
+<section id="inicio" class="hero">
+  <div class="hero-backdrop" aria-hidden="true"></div>
   <div class="hero-copy">
-    <div class="eyebrow"><span class="live-indicator"></span> SUBASTAS EN VIVO · PESOS ARGENTINOS</div>
-    <h1>Tu próxima<br><span>gran oportunidad</span><br>está a un clic.</h1>
-    <p>Productos increíbles, subastas en tiempo real y reglas claras desde el primer momento.</p>
-    <a class="button button-primary" href="#subastas">Explorar subastas <span>↗</span></a>
-    <div class="hero-note"><span>✓</span> Cada puja muestra su costo antes de participar.</div>
+    <h1>Puja<span>lo</span></h1>
+    <h2>Participá en subastas online<br>y llevate <span>lo que más te gusta</span></h2>
+    <p>Simple. Seguro. Emocionante.</p>
+    <a class="button button-primary" href="#subastas">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 20h8M5 17h8M8 14l8-8m-2-2 4 4m-8-1 5 5m-9 3 3 3m8-14 3-3 4 4-3 3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      Explorar Subastas <span aria-hidden="true">→</span>
+    </a>
   </div>
-  <div class="hero-art" aria-hidden="true">
-    <div class="orbit orbit-a"></div><div class="orbit orbit-b"></div>
-    <div class="hero-product"><span class="spark spark-a">✦</span><span class="spark spark-b">✧</span><div class="product-glow"></div><div class="phone"><div class="phone-camera"></div><div class="phone-screen"></div></div></div>
-    <div class="floating-tag tag-top">PUJAS EN VIVO <b>●</b></div>
-    <div class="floating-tag tag-bottom"><small>LA EMOCIÓN</small><strong>EN CADA PUJA</strong></div>
-  </div>
+  <svg class="hero-gavel" viewBox="0 0 560 390" role="img" aria-label="Martillo de subastas iluminado en violeta">
+    <defs>
+      <linearGradient id="wood" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0" stop-color="#a85b35"/>
+        <stop offset=".28" stop-color="#542516"/>
+        <stop offset=".55" stop-color="#be7646"/>
+        <stop offset=".8" stop-color="#4a2118"/>
+        <stop offset="1" stop-color="#1b1114"/>
+      </linearGradient>
+      <linearGradient id="metal" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0" stop-color="#f8dca4"/>
+        <stop offset=".35" stop-color="#a66d37"/>
+        <stop offset=".65" stop-color="#f2c477"/>
+        <stop offset="1" stop-color="#70411f"/>
+      </linearGradient>
+      <linearGradient id="basewood" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#8b492b"/>
+        <stop offset=".45" stop-color="#3c1d1a"/>
+        <stop offset="1" stop-color="#100e17"/>
+      </linearGradient>
+      <filter id="gavelShadow" x="-40%" y="-40%" width="180%" height="180%">
+        <feGaussianBlur stdDeviation="16"/>
+      </filter>
+    </defs>
+    <ellipse cx="331" cy="334" rx="205" ry="24" fill="#8b20ff" opacity=".34" filter="url(#gavelShadow)"/>
+    <ellipse cx="340" cy="327" rx="198" ry="18" fill="#05050b" opacity=".9"/>
+    <path d="M151 292Q154 276 180 272h305q22 3 27 21l-8 25q-5 14-25 17H183q-28-3-32-18z" fill="url(#basewood)" stroke="#c27b4e" stroke-width="3"/>
+    <ellipse cx="332" cy="292" rx="174" ry="17" fill="#a65c37" stroke="#e3a06b" stroke-width="3"/>
+    <ellipse cx="332" cy="291" rx="153" ry="9" fill="#2b1719"/>
+    <g transform="rotate(-37 330 150)">
+      <rect x="312" y="111" width="38" height="178" rx="18" fill="url(#wood)" stroke="#d49562" stroke-width="3"/>
+      <path d="M317 142h28M317 260h28" stroke="#e5b17b" stroke-width="4" opacity=".65"/>
+      <rect x="248" y="82" width="166" height="65" rx="22" fill="url(#wood)" stroke="#df9f69" stroke-width="4"/>
+      <rect x="257" y="92" width="148" height="12" rx="6" fill="url(#metal)" opacity=".92"/>
+      <rect x="257" y="128" width="148" height="9" rx="4" fill="url(#metal)" opacity=".8"/>
+      <path d="M269 84v60M395 84v60" stroke="#260f16" stroke-width="5" opacity=".72"/>
+      <rect x="305" y="45" width="51" height="26" rx="9" fill="url(#metal)" stroke="#f2c987" stroke-width="2"/>
+    </g>
+    <path d="M60 300h120M84 314h88" stroke="#7d22ed" stroke-width="3" opacity=".7"/>
+  </svg>
+  <div class="hero-dots" aria-hidden="true"><i class="active"></i><i></i><i></i></div>
 </section>
-<section class="trust-row">
-  <div><strong>En vivo</strong><span>Contadores sincronizados</span></div><div><strong>Transparente</strong><span>Costos visibles antes de pujar</span></div><div><strong>Seguro</strong><span>Saldo y movimientos registrados</span></div>
-</section>
+
 <section id="subastas" class="section auctions-section">
-  <div class="section-heading"><div><span class="eyebrow">ELEGÍ TU OPORTUNIDAD</span><h2>Subastas <span>destacadas</span></h2><p>La última puja reinicia el reloj. Cuando llega a cero, se define el ganador.</p></div><div class="live-pill"><i></i> ACTIVIDAD EN TIEMPO REAL</div></div>
+  <div class="section-heading">
+    <div class="heading-title">
+      <span class="heading-star" aria-hidden="true">★</span>
+      <h2>Subastas destacadas</h2>
+    </div>
+    <a class="view-all" href="#auction-grid">Ver todas <span aria-hidden="true">⟶</span></a>
+  </div>
   <div id="auction-grid" class="auction-grid"><div class="loading-card">Cargando subastas…</div></div>
   <p id="auction-empty" class="empty-state" hidden>Todavía no hay subastas publicadas. Volvé pronto para descubrir las primeras oportunidades.</p>
 </section>
-<section id="como-funciona" class="section how-section">
-  <div class="section-heading"><div><span class="eyebrow">SIMPLE Y TRANSPARENTE</span><h2>¿Cómo <span>funciona?</span></h2></div></div>
-  <div class="steps">
-    <article><b>01</b><div class="step-icon">◎</div><h3>Creá tu cuenta</h3><p>Registrate para consultar tu saldo y participar.</p></article>
-    <article><b>02</b><div class="step-icon">↗</div><h3>Revisá las reglas</h3><p>Antes de pujar ves el costo por oferta y cuánto aumenta el precio.</p></article>
-    <article><b>03</b><div class="step-icon">⌛</div><h3>Participá en vivo</h3><p>Cada puja válida descuenta su costo y reinicia el contador.</p></article>
-    <article><b>04</b><div class="step-icon">✦</div><h3>Conocé el resultado</h3><p>Al finalizar el reloj, se publica el resultado y el proceso de entrega.</p></article>
-  </div>
-  <div class="rules-note"><strong>Antes de participar</strong><p>Las pujas tienen un costo y se cobran aunque no ganes. El precio final del producto se paga aparte por quien resulte ganador. Consultá las condiciones de cada subasta y participá únicamente si entendés y aceptás sus reglas. El saldo se carga por adelantado y cada puja descuenta $1.000. Las recargas se acreditan únicamente cuando Mercado Pago confirma el pago.</p></div>
+
+<section class="benefit-grid" aria-label="Beneficios de Pujalo">
+  <article class="benefit-card">
+    <svg viewBox="0 0 48 48" aria-hidden="true"><path d="M24 4 40 10v12c0 11-7 18-16 22C15 40 8 33 8 22V10z" fill="currentColor"/><path d="m16 23 5 5 11-12" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    <span>Compra<br>segura</span>
+  </article>
+  <article class="benefit-card">
+    <svg viewBox="0 0 48 48" aria-hidden="true"><path d="M27 3 9 27h12l-2 18 20-27H26z" fill="currentColor"/></svg>
+    <span>Recargas<br>fáciles</span>
+  </article>
+  <article class="benefit-card">
+    <svg viewBox="0 0 48 48" aria-hidden="true"><path d="M10 8h28l-3 19c-1 7-6 11-11 11S14 34 13 27z" fill="currentColor"/><path d="M10 13H4v5c0 7 5 11 12 11M38 13h6v5c0 7-5 11-12 11M19 43h10M24 38v5" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round"/></svg>
+    <span>Ganá<br>premios</span>
+  </article>
+  <article class="benefit-card">
+    <svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="18" cy="16" r="7" fill="currentColor"/><circle cx="34" cy="18" r="6" fill="currentColor"/><path d="M4 39c0-8 6-13 14-13s14 5 14 13v3H4zM29 29c8-2 15 3 15 10v3H35v-3c0-4-2-8-6-10z" fill="currentColor"/></svg>
+    <span>Comunidad<br>confiable</span>
+  </article>
 </section>
+
+<section id="como-funciona" class="how-section">
+  <div class="how-banner">
+    <svg class="how-icon" viewBox="0 0 64 64" aria-hidden="true">
+      <path d="M7 56h37M12 49h32M17 42h27" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round"/>
+      <g transform="rotate(-42 39 20)" fill="currentColor"><rect x="27" y="5" width="23" height="12" rx="3"/><rect x="33" y="17" width="11" height="25" rx="3"/><rect x="27" y="40" width="23" height="10" rx="3"/></g>
+    </svg>
+    <div class="how-copy">
+      <h2>¿Cómo funciona?</h2>
+      <p>Es muy simple: registrate, recargá tu saldo y empezá a pujar.</p>
+    </div>
+    <button id="how-more" class="button button-more" type="button" aria-expanded="false">Saber más <span aria-hidden="true">→</span></button>
+  </div>
+  <div id="how-details" class="how-details" hidden>
+    <div class="steps">
+      <article><b>01</b><h3>Creá tu cuenta</h3><p>Registrate para consultar tu saldo y participar.</p></article>
+      <article><b>02</b><h3>Revisá las reglas</h3><p>Antes de pujar ves el costo por oferta y cuánto aumenta el precio.</p></article>
+      <article><b>03</b><h3>Participá en vivo</h3><p>Cada puja válida descuenta su costo y reinicia el contador.</p></article>
+      <article><b>04</b><h3>Conocé el resultado</h3><p>Al finalizar el reloj, se publica el resultado y el proceso de entrega.</p></article>
+    </div>
+  </div>
+</section>
+
+<section id="reglas" class="rules-section">
+  <details>
+    <summary>Reglas y costos de participación</summary>
+    <p>Las pujas tienen un costo y se cobran aunque no ganes. El precio final del producto se paga aparte por quien resulte ganador. Consultá las condiciones de cada subasta y participá únicamente si entendés y aceptás sus reglas. El saldo se carga por adelantado y cada puja descuenta $1.000. Las recargas se acreditan únicamente cuando Mercado Pago confirma el pago.</p>
+  </details>
+</section>
+
 <section id="admin-panel" class="section admin-section" hidden>
-  <div class="section-heading"><div><span class="eyebrow">CONTROL DE LA PLATAFORMA</span><h2>Panel de <span>administración</span></h2><p>Gestión de productos y subastas.</p></div><span class="admin-badge">ADMIN</span></div>
+  <div class="section-heading">
+    <div><span class="admin-eyebrow">CONTROL DE LA PLATAFORMA</span><h2>Panel de administración</h2><p>Gestión de productos y subastas.</p></div>
+    <span class="admin-badge">ADMIN</span>
+  </div>
   <div class="admin-overview" id="admin-overview">
     <article><small>PRODUCTOS</small><strong id="admin-products-count">—</strong></article>
     <article><small>SUBASTAS</small><strong id="admin-auctions-count">—</strong></article>
     <article><small>PUJAS REGISTRADAS</small><strong id="admin-bids-count">—</strong></article>
   </div>
   <div class="admin-grid">
-    <form id="product-form" class="admin-card"><h3>Nuevo producto</h3><label>Nombre<input name="name" required maxlength="120" placeholder="Ej. Auriculares inalámbricos"></label><label>Descripción<textarea name="description" rows="3" maxlength="600" placeholder="Detalles del producto"></textarea></label><label>URL de imagen<input name="image_url" type="url" placeholder="https://…"></label><label>Categoría<input name="category" maxlength="60" placeholder="Tecnología"></label><button class="button button-primary">Guardar producto</button></form>
-    <form id="auction-form" class="admin-card"><h3>Publicar subasta</h3><label>Producto<select name="product_id" id="product-select" required><option value="">Primero creá un producto</option></select></label><label>Costo por puja (ARS)<input name="bid_cost" type="number" min="1" step="0.01" required placeholder="Ej. 250"></label><label>Duración inicial (minutos)<input name="duration" type="number" min="1" max="10080" value="60" required></label><label>Incremento por puja<input value="$0,01 (1 centavo)" disabled></label><button class="button button-primary">Iniciar subasta</button></form>
-
+    <form id="product-form" class="admin-card">
+      <h3>Nuevo producto</h3>
+      <label>Nombre<input name="name" required maxlength="120" placeholder="Ej. Auriculares inalámbricos"></label>
+      <label>Descripción<textarea name="description" rows="3" maxlength="600" placeholder="Detalles del producto"></textarea></label>
+      <label>URL de imagen<input name="image_url" type="url" placeholder="https://…"></label>
+      <label>Categoría<input name="category" maxlength="60" placeholder="Tecnología"></label>
+      <button class="button button-primary">Guardar producto</button>
+    </form>
+    <form id="auction-form" class="admin-card">
+      <h3>Publicar subasta</h3>
+      <label>Producto<select name="product_id" id="product-select" required><option value="">Primero creá un producto</option></select></label>
+      <label>Costo por puja (ARS)<input name="bid_cost" type="number" min="1" step="0.01" required placeholder="Ej. 1000"></label>
+      <label>Duración inicial (minutos)<input name="duration" type="number" min="1" max="10080" value="60" required></label>
+      <label>Incremento por puja<input value="$0,01 (1 centavo)" disabled></label>
+      <button class="button button-primary">Iniciar subasta</button>
+    </form>
   </div>
   <div class="admin-activity admin-card">
     <div class="admin-activity-heading"><h3>Actividad reciente</h3><button type="button" id="admin-refresh" class="button button-outline">Actualizar</button></div>
@@ -76,8 +207,59 @@
   </div>
 </section>
 </main>
-<footer><a class="brand" href="#"><span class="brand-mark">P</span><span>pujalo<span class="brand-dot">.</span></span></a><span>Subastas claras. Oportunidades reales.</span><span>© <span id="year"></span> Pujalo</span></footer>
-<div id="auth-modal" class="modal-backdrop" hidden><section class="auth-modal" role="dialog" aria-modal="true" aria-labelledby="auth-title"><button id="auth-close" class="modal-close" aria-label="Cerrar">×</button><span class="eyebrow">TU CUENTA PUJALO</span><h2 id="auth-title">Ingresá y participá</h2><div class="auth-tabs"><button type="button" class="active" data-mode="login">Ingresar</button><button type="button" data-mode="signup">Crear cuenta</button></div><form id="auth-form"><label id="name-field" hidden>Nombre<input name="display_name" maxlength="60" autocomplete="name"></label><label>Correo electrónico<input name="email" type="email" required autocomplete="email"></label><label>Contraseña<input name="password" type="password" required minlength="8" autocomplete="current-password"></label><button class="button button-primary" id="auth-submit">Ingresar</button><button type="button" id="forgot-password" class="text-button">¿Olvidaste tu contraseña?</button></form><p id="auth-message" class="form-message" aria-live="polite"></p><p class="auth-disclaimer">Al crear tu cuenta aceptás consultar las condiciones de cada subasta antes de participar.</p></section></div>
-<div id="wallet-modal" class="modal-backdrop" hidden><section class="auth-modal wallet-modal" role="dialog" aria-modal="true" aria-labelledby="wallet-title"><button id="wallet-close" class="modal-close" aria-label="Cerrar">×</button><span class="eyebrow">BILLETERA PREPAGA</span><h2 id="wallet-title">Cargar saldo</h2><p>Elegí cuánto querés agregar a tu billetera. Vas a pagar de forma segura en Mercado Pago. El saldo se acredita cuando el pago queda aprobado.</p><form id="topup-form"><label>Importe en pesos argentinos<input name="amount" type="number" min="1000" max="500000" step="100" required placeholder="Ej. 5000"></label><small>Mínimo $1.000 · Máximo $500.000</small><button class="button button-primary" id="topup-submit">Continuar a Mercado Pago</button></form><p class="auth-disclaimer">Cada puja descuenta $1.000 de tu saldo. Las recargas pendientes no habilitan pujas.</p></section></div><div id="toast" class="toast" role="status" aria-live="polite"></div>
-<script type="module" src="app.js?v=pujalo-wallet-topups-20261215-9"></script>
-</body></html>
+
+<footer class="site-footer">
+  <a class="brand" href="#inicio"><svg class="brand-symbol" viewBox="0 0 48 48" aria-hidden="true"><path d="M7 39h28M12 34h23M17 29h18" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round"/><g transform="rotate(-43 26 16)" fill="currentColor"><rect x="18" y="4" width="16" height="9" rx="2"/><rect x="21" y="14" width="10" height="16" rx="2"/><rect x="17" y="29" width="18" height="7" rx="2"/></g></svg><span>Pujalo</span></a>
+  <span>Subastas claras. Oportunidades reales.</span>
+  <span>© <span id="year"></span> Pujalo</span>
+</footer>
+
+<nav class="bottom-nav" aria-label="Navegación móvil">
+  <a class="bottom-nav-item active" href="#inicio" aria-current="page">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-7h-6v7H4a1 1 0 0 1-1-1z" fill="currentColor"/></svg><span>Inicio</span>
+  </a>
+  <a class="bottom-nav-item" href="#subastas">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12l-1.5 8a4.6 4.6 0 0 1-9 0zM6 7H3v2a4 4 0 0 0 4 4m11-6h3v2a4 4 0 0 1-4 4M12 15v5m-5 1h10" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Subastas</span>
+  </a>
+  <button id="bottom-wallet" class="bottom-nav-item" type="button">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v16H6.5A2.5 2.5 0 0 1 4 16.5zM4 7h16M16 12h4v4h-4a2 2 0 0 1 0-4z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg><span>Mi Billetera</span>
+  </button>
+  <button id="bottom-account" class="bottom-nav-item" type="button">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="7" r="4" fill="currentColor"/><path d="M4 21a8 8 0 0 1 16 0" fill="currentColor"/></svg><span>Mi Cuenta</span>
+  </button>
+</nav>
+
+<div id="auth-modal" class="modal-backdrop" hidden>
+  <section class="auth-modal" role="dialog" aria-modal="true" aria-labelledby="auth-title">
+    <button id="auth-close" class="modal-close" aria-label="Cerrar">×</button>
+    <span class="modal-eyebrow">TU CUENTA PUJALO</span><h2 id="auth-title">Ingresá y participá</h2>
+    <div class="auth-tabs"><button type="button" class="active" data-mode="login">Ingresar</button><button type="button" data-mode="signup">Crear cuenta</button></div>
+    <form id="auth-form">
+      <label id="name-field" hidden>Nombre<input name="display_name" maxlength="60" autocomplete="name"></label>
+      <label>Correo electrónico<input name="email" type="email" required autocomplete="email"></label>
+      <label>Contraseña<input name="password" type="password" required minlength="8" autocomplete="current-password"></label>
+      <button class="button button-primary" id="auth-submit">Ingresar</button>
+      <button type="button" id="forgot-password" class="text-button">¿Olvidaste tu contraseña?</button>
+    </form>
+    <p id="auth-message" class="form-message" aria-live="polite"></p>
+    <p class="auth-disclaimer">Al crear tu cuenta aceptás consultar las condiciones de cada subasta antes de participar.</p>
+  </section>
+</div>
+
+<div id="wallet-modal" class="modal-backdrop" hidden>
+  <section class="auth-modal wallet-modal" role="dialog" aria-modal="true" aria-labelledby="wallet-title">
+    <button id="wallet-close" class="modal-close" aria-label="Cerrar">×</button>
+    <span class="modal-eyebrow">BILLETERA PREPAGA</span><h2 id="wallet-title">Cargar saldo</h2>
+    <p>Elegí cuánto querés agregar a tu billetera. El saldo se acredita cuando el pago queda aprobado.</p>
+    <form id="topup-form">
+      <label>Importe en pesos argentinos<input name="amount" type="number" min="1000" max="500000" step="100" required placeholder="Ej. 5000"></label>
+      <small>Mínimo $1.000 · Máximo $500.000</small>
+      <button class="button button-primary" id="topup-submit">Continuar a Mercado Pago</button>
+    </form>
+    <p class="auth-disclaimer">Cada puja descuenta $1.000 de tu saldo. Las recargas pendientes no habilitan pujas.</p>
+  </section>
+</div>
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+<script type="module" src="app.js?v=pujalo-reference-20261215-10"></script>
+</body>
+</html>

@@ -118,6 +118,7 @@ async function refreshSession(sessionUser) {
   $("account-name").hidden = !user;
   $("account-name").textContent = user?.user_metadata?.display_name || user?.email?.split("@")[0] || "";
   $("admin-nav").hidden = !isAdmin;
+  $("admin-shortcut").hidden = !isAdmin;
   $("admin-panel").hidden = !isAdmin;
   if (user) await refreshWallet();
   if (isAdmin) await Promise.all([loadProductsForAdmin(), loadAdminDashboard()]);

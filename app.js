@@ -10,6 +10,7 @@ let currentUser = null;
 let auctions = [];
 let authMode = "login";
 let realtimeChannel = null;
+let authRevision = 0;
 
 function toast(message) {
   const node = $("toast");
@@ -43,7 +44,7 @@ async function refreshWallet() {
 async function loadProductsForAdmin() {
   if (currentUser?.app_metadata?.role !== "admin") return;
   const { data, error } = await supabase.from("products").select("id,name").order("created_at", { ascending: false });
-  if (error) { console.error(error); return; }
+  if (error) { console.error("No se pudieron cargar los productos para administración:", error); toast("No se pudieron cargar los productos. Revisá los permisos de administrador."); return; }
   $("product-select").innerHTML = data?.length
     ? data.map((product) => `<option value="${product.id}">${escapeHtml(product.name)}</option>`).join("")
     : '<option value="">Primero creá un producto</option>';
@@ -92,14 +93,26 @@ async function loadAuctions() {
   auctions = data || [];
   renderAuctions();
 }
-async function refreshSession(user) {
+async function refreshSession(sessionUser) {
+  const revision = ++authRevision;
+  let user = null;
+  if (sessionUser) {
+    const { data, error } = await supabase.auth.getUser();
+    if (error) console.error("No se pudo verificar la sesión:", error);
+    user = data?.user || null;
+  }
+  if (revision !== authRevision) return;
   currentUser = user;
+  const isAdmin = user?.app_metadata?.role === "admin";
   $("auth-open").hidden = !!user;
   $("logout").hidden = !user;
   $("wallet-balance").hidden = !user;
-  $("admin-panel").hidden = user?.app_metadata?.role !== "admin";
-  if (user) { await refreshWallet(); await loadProductsForAdmin(); }
-  else $("auth-open").textContent = "Ingresar";
+  $("account-name").hidden = !user;
+  $("account-name").textContent = user?.user_metadata?.display_name || user?.email?.split("@")[0] || "";
+  $("admin-nav").hidden = !isAdmin;
+  $("admin-panel").hidden = !isAdmin;
+  if (user) await refreshWallet();
+  if (isAdmin) await Promise.all([loadProductsForAdmin(), loadAdminDashboard()]);
   renderAuctions();
 }
 async function handleAuthSubmit(event) {
@@ -113,9 +126,9 @@ async function handleAuthSubmit(event) {
   try {
     if (authMode === "signup") {
       const display_name = String(form.get("display_name") || "").trim();
-      const { data, error } = await supabase.auth.signUp({ email, password, options: { data: { display_name } } });
+      const { data, error } = await supabase.auth.signUp({ email, password, options: { data: { display_name }, emailRedirectTo: window.location.origin + window.location.pathname } });
       if (error) throw error;
-      setAuthMessage(data.session ? "Cuenta creada. Ya podés participar." : "Cuenta creada. Revisá tu correo para confirmar el registro.");
+      setAuthMessage(data.session ? "Cuenta creada. Ya podés participar." : "Registro iniciado. Revisá tu correo y confirmá la dirección para activar tu cuenta.");
       if (data.session) closeAuth();
     } else {
       const { error } = await supabase.auth.signInWithPassword({ email, password });
@@ -124,6 +137,27 @@ async function handleAuthSubmit(event) {
     }
   } catch (error) { setAuthMessage(error.message || "No se pudo completar el acceso.", true); }
   finally { submit.disabled = false; }
+}
+async function loadAdminDashboard() {
+  if (currentUser?.app_metadata?.role !== "admin") return;
+  const [products, auctionRows, bidRows, recentBids] = await Promise.all([
+    supabase.from("products").select("id", { count:"exact", head:true }),
+    supabase.from("auctions").select("id", { count:"exact", head:true }),
+    supabase.from("bids").select("id", { count:"exact", head:true }),
+    supabase.from("bids").select("id,auction_id,user_id,bid_number,bid_cost_cents,created_at").order("created_at", { ascending:false }).limit(12)
+  ]);
+  const errors=[products.error,auctionRows.error,bidRows.error,recentBids.error].filter(Boolean);
+  if(errors.length) console.error("admin dashboard",errors);
+  $("admin-products-count").textContent = products.count ?? "—";
+  $("admin-auctions-count").textContent = auctionRows.count ?? "—";
+  $("admin-bids-count").textContent = bidRows.count ?? "—";
+  const body=$("admin-bids-body");
+  if(recentBids.error){body.innerHTML='<tr><td colspan="5">No se pudo cargar la actividad. Revisá los permisos.</td></tr>';return;}
+  if(!recentBids.data?.length){body.innerHTML='<tr><td colspan="5">Todavía no hay pujas registradas.</td></tr>';return;}
+  body.innerHTML=recentBids.data.map(bid=>{
+    const date=new Intl.DateTimeFormat("es-AR",{dateStyle:"short",timeStyle:"short"}).format(new Date(bid.created_at));
+    return `<tr><td>${escapeHtml(date)}</td><td><code>${escapeHtml(bid.auction_id.slice(0,8))}</code></td><td><code>${escapeHtml(bid.user_id.slice(0,8))}</code></td><td>#${Number(bid.bid_number)}</td><td>${money(bid.bid_cost_cents)}</td></tr>`;
+  }).join("");
 }
 async function handleBid(auctionId, button) {
   if (!currentUser) { openAuth(); return; }
@@ -189,11 +223,17 @@ $("auction-grid").addEventListener("click", (event) => { const button = event.ta
 $("product-form").addEventListener("submit", handleProductCreate);
 $("auction-form").addEventListener("submit", handleAuctionCreate);
 $("credit-form").addEventListener("submit", handleTestCredit);
+$("admin-refresh").addEventListener("click", async () => { await Promise.all([loadProductsForAdmin(),loadAdminDashboard()]); toast("Panel actualizado."); });
+$("forgot-password").addEventListener("click", async () => {
+  const email=String($("auth-form").elements.email.value || "").trim();
+  if(!email){setAuthMessage("Ingresá tu correo para enviarte el enlace de recuperación.",true);$("auth-form").elements.email.focus();return;}
+  const {error}=await supabase.auth.resetPasswordForEmail(email,{redirectTo:window.location.origin+window.location.pathname});
+  if(error){setAuthMessage(error.message,true);return;}
+  setAuthMessage("Si el correo está registrado, recibirás un enlace para restablecer la contraseña.");
+});
 $("year").textContent = new Date().getFullYear();
 
 supabase.auth.onAuthStateChange((_event, session) => { queueMicrotask(() => refreshSession(session?.user || null)); });
-const { data: sessionData } = await supabase.auth.getSession();
-await refreshSession(sessionData.session?.user || null);
 await loadAuctions();
 realtimeChannel = supabase.channel("public-auctions").on("postgres_changes", { event:"*", schema:"public", table:"auctions" }, () => loadAuctions()).subscribe();
 window.setInterval(() => {

@@ -102,29 +102,41 @@ function renderAuctions() {
   const visible = auctions.filter((auction) => auction.products);
   $("auction-empty").hidden = visible.length > 0;
   if (!visible.length) { grid.innerHTML = ""; return; }
+
+  const clockIcon = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 7v5l3 2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
+
   grid.innerHTML = visible.map((auction) => {
     const product = auction.products;
     const remaining = auction.ends_at ? formatRemaining(auction.ends_at) : { seconds: 0, label: "—" };
     const live = auction.status === "live" && remaining.seconds > 0;
     const status = live ? "EN VIVO" : auction.status === "ended" || remaining.seconds === 0 ? "FINALIZADA" : "PROGRAMADA";
-    const image = product.image_url ? `<img src="${escapeHtml(product.image_url)}" alt="${escapeHtml(product.name)}" loading="lazy">` : '<span class="auction-placeholder">✦</span>';
-    return `<article class="auction-card">
-      <div class="auction-image">${image}</div>
-      <div class="auction-body">
-        <div class="auction-meta"><span>${escapeHtml(product.category || "DESTACADA")}</span><span class="${live ? "status-live" : ""}">${status}</span></div>
-        <h3>${escapeHtml(product.name)}</h3>
-        <p class="auction-description">${escapeHtml(product.description || "Descubrí esta oportunidad y consultá las condiciones antes de participar.")}</p>
-        <div class="auction-numbers">
-          <div class="price"><small>PRECIO ACTUAL</small><strong>${money(auction.current_price_cents)}</strong></div>
-          <div><small>TIEMPO RESTANTE</small><strong class="countdown" data-countdown="${auction.id}">${remaining.label}</strong></div>
-        </div>
-        <p class="bid-cost">Cada puja cuesta <b>${money(auction.bid_cost_cents)}</b> y aumenta el precio ${money(auction.bid_increment_cents)}. Se cobra aunque no ganes.</p>
-        ${status === "FINALIZADA" ? `<p class="auction-result">${auction.winner_id ? "La subasta finalizó y hay un ganador definido." : "La subasta finalizó sin pujas."}</p>` : ""}
-        <button class="button bid-button" data-bid="${auction.id}" ${live && currentUser ? "" : "disabled"}>${!currentUser ? "Ingresá para participar" : live ? "Hacer una puja" : status}</button>
+    const image = product.image_url
+      ? \`<img src="\${escapeHtml(product.image_url)}" alt="\${escapeHtml(product.name)}" loading="lazy">\`
+      : '<span class="auction-placeholder" aria-hidden="true">✦</span>';
+    const bidCount = Number(auction.total_bids || 0);
+    const bidCost = money(auction.bid_cost_cents);
+
+    return \`<article class="auction-card">
+      <div class="auction-image">
+        \${image}
+        <span class="auction-time \${live ? "" : "ended"}" data-countdown="\${auction.id}">\${clockIcon}<span>\${remaining.label}</span></span>
       </div>
-    </article>`;
+      <div class="auction-body">
+        <div class="auction-meta"><span>\${escapeHtml(product.category || "DESTACADA")}</span><span class="\${live ? "status-live" : ""}">\${status}</span></div>
+        <h3>\${escapeHtml(product.name)}</h3>
+        <p class="auction-description">\${escapeHtml(product.description || "Descubrí esta oportunidad y consultá las condiciones antes de participar.")}</p>
+        <div class="auction-numbers">
+          <strong>\${money(auction.current_price_cents)}</strong>
+          <span class="current-bid">\${bidCount} \${bidCount === 1 ? "puja registrada" : "pujas registradas"}</span>
+        </div>
+        \${status === "FINALIZADA" ? \`<p class="auction-result">\${auction.winner_id ? "Subasta finalizada. Hay un ganador definido." : "Subasta finalizada sin pujas."}</p>\` : ""}
+        <button class="button bid-button" data-bid="\${auction.id}" \${live ? "" : "disabled"}>\${live ? "Pujar ahora" : status}</button>
+        <p class="bid-cost">Cada puja cuesta <b>\${bidCost}</b> y se cobra aunque no ganes.</p>
+      </div>
+    </article>\`;
   }).join("");
 }
+
 async function loadAuctions() {
   const { data, error } = await supabase.from("auctions")
     .select("id,status,ends_at,winner_id,current_price_cents,bid_increment_cents,bid_cost_cents,total_bids,products(id,name,description,image_url,category)")
@@ -149,12 +161,15 @@ async function refreshSession(sessionUser) {
   currentUser = user;
   const isAdmin = user?.app_metadata?.role === "admin";
   $("auth-open").hidden = !!user;
+  $("signup-open").hidden = !!user;
   $("logout").hidden = !user;
+  $("mobile-logout").hidden = !user;
   $("wallet-balance").hidden = !user;
   $("add-balance").hidden = !user;
   $("account-name").hidden = !user;
   $("account-name").textContent = user?.user_metadata?.display_name || user?.email?.split("@")[0] || "";
   $("admin-nav").hidden = !isAdmin;
+  $("mobile-admin-nav").hidden = !isAdmin;
   $("admin-shortcut").hidden = !isAdmin;
   $("admin-panel").hidden = !isAdmin;
   if (user) await refreshWallet();
@@ -277,8 +292,35 @@ async function handleAuctionCreate(event) {
     if (submitButton) submitButton.disabled = false;
   }
 }
-$("auth-open").addEventListener("click", () => currentUser ? openWalletModal() : openAuth());
+$("auth-open").addEventListener("click", openAuth);
+$("signup-open").addEventListener("click", () => { openAuth(); setAuthMode("signup"); });
 $("add-balance").addEventListener("click", openWalletModal);
+
+$("mobile-menu-toggle").addEventListener("click", () => {
+  const menu = $("mobile-menu");
+  const expanded = $("mobile-menu-toggle").getAttribute("aria-expanded") === "true";
+  menu.hidden = expanded;
+  $("mobile-menu-toggle").setAttribute("aria-expanded", String(!expanded));
+  $("mobile-menu-toggle").setAttribute("aria-label", expanded ? "Abrir menú" : "Cerrar menú");
+});
+$("mobile-menu").querySelectorAll("a").forEach((link) => link.addEventListener("click", () => {
+  $("mobile-menu").hidden = true;
+  $("mobile-menu-toggle").setAttribute("aria-expanded", "false");
+  $("mobile-menu-toggle").setAttribute("aria-label", "Abrir menú");
+}));
+$("bottom-wallet").addEventListener("click", openWalletModal);
+$("bottom-account").addEventListener("click", () => {
+  if (!currentUser) { openAuth(); return; }
+  toast("Sesión iniciada como " + (currentUser.email || "usuario") + ".");
+});
+$("how-more").addEventListener("click", () => {
+  const details = $("how-details");
+  const expanded = !$("how-more").getAttribute("aria-expanded") || $("how-more").getAttribute("aria-expanded") === "false";
+  details.hidden = !expanded;
+  $("how-more").setAttribute("aria-expanded", String(expanded));
+  $("how-more").innerHTML = expanded ? 'Ver menos <span aria-hidden="true">↑</span>' : 'Saber más <span aria-hidden="true">→</span>';
+  if (expanded) details.scrollIntoView({ behavior: "smooth", block: "nearest" });
+});
 $("wallet-close").addEventListener("click", closeWalletModal);
 $("wallet-modal").addEventListener("click", (event) => { if (event.target === $("wallet-modal")) closeWalletModal(); });
 $("topup-form").addEventListener("submit", handleTopupSubmit);
@@ -286,7 +328,16 @@ $("auth-close").addEventListener("click", closeAuth);
 $("auth-modal").addEventListener("click", (event) => { if (event.target === $("auth-modal")) closeAuth(); });
 document.querySelectorAll("[data-mode]").forEach((button) => button.addEventListener("click", () => setAuthMode(button.dataset.mode)));
 $("auth-form").addEventListener("submit", handleAuthSubmit);
-$("logout").addEventListener("click", async () => { const { error } = await supabase.auth.signOut(); if (error) toast(error.message); else toast("Sesión cerrada."); });
+const signOut = async () => {
+  const { error } = await supabase.auth.signOut();
+  if (error) toast(error.message); else {
+    $("mobile-menu").hidden = true;
+    $("mobile-menu-toggle").setAttribute("aria-expanded", "false");
+    toast("Sesión cerrada.");
+  }
+};
+$("logout").addEventListener("click", signOut);
+$("mobile-logout").addEventListener("click", signOut);
 $("auction-grid").addEventListener("click", (event) => { const button = event.target.closest("[data-bid]"); if (button) handleBid(button.dataset.bid, button); });
 $("product-form").addEventListener("submit", handleProductCreate);
 $("auction-form").addEventListener("submit", handleAuctionCreate);

@@ -1,46 +1,72 @@
 <!doctype html>
 <html lang="es">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#050a12"><meta name="description" content="SOLO SYSTEM — Protocolo de evolución del jugador">
-<title>SOLO SYSTEM // PLAYER TERMINAL</title>
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@400;500;600;700;800;900&family=Orbitron:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#101020">
+<meta name="description" content="Subastas en vivo. Participá con reglas claras y precios transparentes.">
+<title>Pujalo — Subastas en vivo</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="styles.css">
 </head>
 <body>
-<div class="scanlines"></div><div class="ambient ambient-a"></div><div class="ambient ambient-b"></div>
-<header class="topbar"><a class="brand" href="#"><span class="brand-icon">S</span><span>SOLO<span class="brand-dim"> SYSTEM</span></span></a><div class="top-center"><span class="live-dot"></span> SYSTEM CONNECTION <b>ESTABLISHED</b></div><button class="sound-btn" id="sound-toggle" aria-label="Sonido">♫</button></header>
-<main class="layout">
-<section class="hero panel">
- <div class="hero-content"><div class="eyebrow"><span>PLAYER IDENTIFICATION</span><i>NO. 001</i></div><p class="hero-kicker">THE WORLD DOES NOT WAIT.</p><h1>ARISE<span>.</span></h1><p class="hero-description">El sistema no recompensa tus intenciones. Registra tus acciones. Supera tus límites. Evoluciona.</p>
- <div class="player-line"><div class="rank-seal" id="rank-seal">E</div><div><small>HUNTER CLASSIFICATION</small><strong id="rank-label">E-RANK // UNAWAKENED</strong></div><div class="divider-v"></div><div><small>PLAYER LEVEL</small><strong id="level-number">01</strong></div></div>
- </div><div class="hero-art"><div class="ring ring-outer"></div><div class="ring ring-mid"></div><div class="ring ring-inner"></div><div class="sigil">S</div><div class="art-caption">AWAKENING<br>PROTOCOL <b>01</b></div><span class="art-cross cross-a">+</span><span class="art-cross cross-b">+</span></div>
- <div class="hero-index">SYSTEM / 001 <span>PERSONAL EVOLUTION INTERFACE</span></div>
+<div class="ambient ambient-one"></div><div class="ambient ambient-two"></div>
+<header class="topbar">
+  <a class="brand" href="#"><span class="brand-mark">P</span><span>pujalo<span class="brand-dot">.</span></span></a>
+  <nav><a href="#subastas">Subastas</a><a href="#como-funciona">Cómo funciona</a></nav>
+  <div class="account-area">
+    <span id="wallet-balance" class="wallet-balance" hidden>$ 0</span>
+    <button id="auth-open" class="button button-outline">Ingresar</button>
+    <button id="logout" class="button button-ghost" hidden>Salir</button>
+  </div>
+</header>
+<main>
+<section class="hero">
+  <div class="hero-copy">
+    <div class="eyebrow"><span class="live-indicator"></span> SUBASTAS EN VIVO · PESOS ARGENTINOS</div>
+    <h1>Tu próxima<br><span>gran oportunidad</span><br>está a un clic.</h1>
+    <p>Productos increíbles, subastas en tiempo real y reglas claras desde el primer momento.</p>
+    <a class="button button-primary" href="#subastas">Explorar subastas <span>↗</span></a>
+    <div class="hero-note"><span>✓</span> Cada puja muestra su costo antes de participar.</div>
+  </div>
+  <div class="hero-art" aria-hidden="true">
+    <div class="orbit orbit-a"></div><div class="orbit orbit-b"></div>
+    <div class="hero-product"><span class="spark spark-a">✦</span><span class="spark spark-b">✧</span><div class="product-glow"></div><div class="phone"><div class="phone-camera"></div><div class="phone-screen"></div></div></div>
+    <div class="floating-tag tag-top">PUJAS EN VIVO <b>●</b></div>
+    <div class="floating-tag tag-bottom"><small>LA EMOCIÓN</small><strong>EN CADA PUJA</strong></div>
+  </div>
 </section>
-<section class="stat-strip">
- <article class="panel xp-card"><div class="card-label">EXPERIENCE POINTS <span>EXP</span></div><div class="xp-numbers"><strong id="xp-value">0</strong><small id="xp-required">/ 100 EXP</small></div><div class="xp-track"><i id="xp-fill"></i></div><div class="xp-foot"><span>LEVEL PROGRESSION</span><b id="xp-left">100 EXP TO NEXT LEVEL</b></div></article>
- <article class="panel streak-card"><div class="card-label">CONSECUTIVE DAYS <span>STREAK</span></div><div class="streak-value"><strong id="streak-value">00</strong><small>DAYS</small></div><p>La continuidad define al jugador.</p></article>
- <article class="panel integrity-card"><div class="card-label">SYSTEM INTEGRITY <span>ANTI-CHEAT</span></div><div class="integrity-state"><i></i><strong>HONEST PROTOCOL</strong></div><p>Declaraciones y evidencias se registran por separado. Sin verificación, no hay EXP.</p></article>
+<section class="trust-row">
+  <div><strong>En vivo</strong><span>Contadores sincronizados</span></div><div><strong>Transparente</strong><span>Costos visibles antes de pujar</span></div><div><strong>Seguro</strong><span>Saldo y movimientos registrados</span></div>
 </section>
-<div class="main-grid">
- <div class="primary-column">
-  <section class="panel section-panel mission-panel"><div class="section-head"><div><div class="eyebrow">01 / ACTIVE QUESTS</div><h2>MISIONES <em>DEL SISTEMA</em></h2></div><div class="quest-count"><strong id="quest-count">0/0</strong><small>RESUELTAS</small></div></div>
-  <div class="system-alert"><span class="alert-symbol">!</span><div><b>MENSAJE DEL SISTEMA</b><p>Las misiones son asignadas por el Sistema. Presentar una declaración no equivale a completarlas. Las pruebas quedan pendientes hasta su validación.</p></div></div>
-  <div id="mission-list" class="mission-list"></div>
-  <div class="quest-footer"><span id="deadline-label">DAILY RESET // 23:59</span><span>DIFFICULTY <b>EXTREME</b></span></div>
-  </section>
-  <section class="panel section-panel attributes-panel"><div class="section-head"><div><div class="eyebrow">02 / PLAYER PARAMETERS</div><h2>ATRIBUTOS <em>DEL JUGADOR</em></h2></div><div class="points-box"><strong id="free-points">0</strong><small>AVAILABLE POINTS</small></div></div><p class="section-note">Los puntos se obtienen al subir de nivel. No se pueden comprar ni generar manualmente.</p><div id="attribute-list" class="attribute-list"></div></section>
- </div>
- <aside class="secondary-column">
-  <section class="panel section-panel challenge-panel"><div class="eyebrow">03 / SYSTEM TRIAL</div><h2>PRUEBA <em>DE JUICIO</em></h2><div class="trial-status"><span class="trial-icon">⌁</span><span>KNOWLEDGE CHECK // RANDOMIZED</span></div><p id="trial-question" class="trial-question">El Sistema está preparando una prueba...</p><div id="trial-options" class="trial-options"></div><div id="trial-feedback" class="trial-feedback" aria-live="polite"></div></section>
-  <section class="panel section-panel player-card"><div class="eyebrow">04 / PLAYER PROFILE</div><div class="player-avatar">P<span></span></div><h3>THE PLAYER</h3><p>UNREGISTERED AWAKENING</p><div class="profile-stats"><div><small>TOTAL EXP</small><b id="total-exp">0</b></div><div><small>QUESTS APPROVED</small><b id="approved-count">0</b></div><div><small>QUESTS FAILED</small><b id="failed-count">0</b></div></div></section>
-  <section class="panel section-panel log-panel"><div class="section-head"><div><div class="eyebrow">05 / SYSTEM LOG</div><h2>REGISTRO <em>DEL SISTEMA</em></h2></div></div><div id="history-list" class="history-list"><p class="empty-state">No hay registros disponibles.</p></div></section>
- </aside>
-</div>
-<footer><span>SOLO SYSTEM // EXTREME PROTOCOL</span><span>YOUR ACTIONS DEFINE YOUR RANK.</span><span id="clock">--:--:--</span></footer>
+<section id="subastas" class="section auctions-section">
+  <div class="section-heading"><div><span class="eyebrow">ELEGÍ TU OPORTUNIDAD</span><h2>Subastas <span>destacadas</span></h2><p>La última puja reinicia el reloj. Cuando llega a cero, se define el ganador.</p></div><div class="live-pill"><i></i> ACTIVIDAD EN TIEMPO REAL</div></div>
+  <div id="auction-grid" class="auction-grid"><div class="loading-card">Cargando subastas…</div></div>
+  <p id="auction-empty" class="empty-state" hidden>Todavía no hay subastas publicadas. Volvé pronto para descubrir las primeras oportunidades.</p>
+</section>
+<section id="como-funciona" class="section how-section">
+  <div class="section-heading"><div><span class="eyebrow">SIMPLE Y TRANSPARENTE</span><h2>¿Cómo <span>funciona?</span></h2></div></div>
+  <div class="steps">
+    <article><b>01</b><div class="step-icon">◎</div><h3>Creá tu cuenta</h3><p>Registrate para consultar tu saldo y participar.</p></article>
+    <article><b>02</b><div class="step-icon">↗</div><h3>Revisá las reglas</h3><p>Antes de pujar ves el costo por oferta y cuánto aumenta el precio.</p></article>
+    <article><b>03</b><div class="step-icon">⌛</div><h3>Participá en vivo</h3><p>Cada puja válida descuenta su costo y reinicia el contador.</p></article>
+    <article><b>04</b><div class="step-icon">✦</div><h3>Conocé el resultado</h3><p>Al finalizar el reloj, se publica el resultado y el proceso de entrega.</p></article>
+  </div>
+  <div class="rules-note"><strong>Antes de participar</strong><p>Las pujas tienen un costo y se cobran aunque no ganes. El precio final del producto se paga aparte por quien resulte ganador. Consultá las condiciones de cada subasta y participá únicamente si entendés y aceptás sus reglas. Esta versión utiliza saldo de prueba: no admite depósitos ni pagos reales.</p></div>
+</section>
+<section id="admin-panel" class="section admin-section" hidden>
+  <div class="section-heading"><div><span class="eyebrow">CONTROL DE LA PLATAFORMA</span><h2>Panel de <span>administración</span></h2><p>Gestión de productos, subastas y créditos de prueba.</p></div><span class="admin-badge">ADMIN</span></div>
+  <div class="admin-grid">
+    <form id="product-form" class="admin-card"><h3>Nuevo producto</h3><label>Nombre<input name="name" required maxlength="120" placeholder="Ej. Auriculares inalámbricos"></label><label>Descripción<textarea name="description" rows="3" maxlength="600" placeholder="Detalles del producto"></textarea></label><label>URL de imagen<input name="image_url" type="url" placeholder="https://…"></label><label>Categoría<input name="category" maxlength="60" placeholder="Tecnología"></label><button class="button button-primary">Guardar producto</button></form>
+    <form id="auction-form" class="admin-card"><h3>Publicar subasta</h3><label>Producto<select name="product_id" id="product-select" required><option value="">Primero creá un producto</option></select></label><label>Costo por puja (ARS)<input name="bid_cost" type="number" min="1" step="0.01" required placeholder="Ej. 250"></label><label>Duración inicial (minutos)<input name="duration" type="number" min="1" max="10080" value="60" required></label><label>Incremento por puja<input value="$0,01 (1 centavo)" disabled></label><button class="button button-primary">Iniciar subasta</button></form>
+    <form id="credit-form" class="admin-card"><h3>Crédito de prueba</h3><label>ID del usuario<input name="user_id" required placeholder="UUID del usuario"></label><label>Importe (ARS)<input name="amount" type="number" min="0.01" step="0.01" required placeholder="Ej. 5000"></label><label>Motivo<input name="reason" maxlength="120" value="Saldo de prueba"></label><button class="button button-secondary">Acreditar saldo de prueba</button><small>Solo simula saldo. No representa dinero real ni una recarga.</small></form>
+  </div>
+</section>
 </main>
-<div class="modal-backdrop" id="evidence-modal" hidden><section class="modal panel" role="dialog" aria-modal="true" aria-labelledby="modal-title"><button class="modal-close" id="modal-close" aria-label="Cerrar">×</button><div class="eyebrow">SYSTEM // QUEST SUBMISSION</div><h2 id="modal-title">PRESENTAR <em>EVIDENCIA</em></h2><p id="modal-mission-title" class="modal-mission"></p><p class="modal-copy">Describe qué hiciste y adjunta una prueba relacionada. La misión quedará como <b>DECLARADA / PENDIENTE</b>. Esta versión no puede verificar por sí sola que una actividad física ocurrió: no otorgará EXP automáticamente.</p><label for="evidence-note">REGISTRO DE EJECUCIÓN</label><textarea id="evidence-note" rows="4" maxlength="700" placeholder="Describe el resultado concreto, duración y qué aprendiste..."></textarea><label for="evidence-file">ARCHIVO DE EVIDENCIA (FOTO O DOCUMENTO)</label><input id="evidence-file" type="file" accept="image/*,.pdf,.txt,.doc,.docx"><div class="file-hint" id="file-hint">No se sube a ningún servidor en esta versión.</div><div class="modal-actions"><button class="secondary-btn" id="cancel-submit">CANCELAR</button><button class="primary-btn" id="submit-evidence">ENVIAR DECLARACIÓN</button></div></section></div>
-<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<footer><a class="brand" href="#"><span class="brand-mark">P</span><span>pujalo<span class="brand-dot">.</span></span></a><span>Subastas claras. Oportunidades reales.</span><span>© <span id="year"></span> Pujalo</span></footer>
+<div id="auth-modal" class="modal-backdrop" hidden><section class="auth-modal" role="dialog" aria-modal="true" aria-labelledby="auth-title"><button id="auth-close" class="modal-close" aria-label="Cerrar">×</button><span class="eyebrow">TU CUENTA PUJALO</span><h2 id="auth-title">Ingresá y participá</h2><div class="auth-tabs"><button type="button" class="active" data-mode="login">Ingresar</button><button type="button" data-mode="signup">Crear cuenta</button></div><form id="auth-form"><label id="name-field" hidden>Nombre<input name="display_name" maxlength="60" autocomplete="name"></label><label>Correo electrónico<input name="email" type="email" required autocomplete="email"></label><label>Contraseña<input name="password" type="password" required minlength="8" autocomplete="current-password"></label><button class="button button-primary" id="auth-submit">Ingresar</button></form><p id="auth-message" class="form-message" aria-live="polite"></p><p class="auth-disclaimer">Al crear tu cuenta aceptás consultar las condiciones de cada subasta antes de participar.</p></section></div>
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
 <script type="module" src="app.js"></script>
 </body></html>

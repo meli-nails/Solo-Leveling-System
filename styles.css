@@ -15,3 +15,5 @@
 .admin-table code{color:#c4b5fd;font-size:10px}
 .text-button{border:0;background:none;color:#c4b5fd;text-decoration:underline;text-underline-offset:3px;font:600 11px var(--font);cursor:pointer;padding:5px}
 @media(max-width:650px){.admin-overview{gap:8px}.admin-overview article{padding:13px 10px}.admin-overview small{font-size:8px}.admin-overview strong{font-size:23px}.account-name{display:none!important}}
+
+.auction-result{margin:0 0 14px;padding:10px 12px;border:1px solid #4b416a;border-radius:10px;background:#25213a;color:#d8c9ff;font-size:12px;font-weight:600}

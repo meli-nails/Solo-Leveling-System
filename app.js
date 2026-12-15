@@ -290,7 +290,6 @@ $("logout").addEventListener("click", async () => { const { error } = await supa
 $("auction-grid").addEventListener("click", (event) => { const button = event.target.closest("[data-bid]"); if (button) handleBid(button.dataset.bid, button); });
 $("product-form").addEventListener("submit", handleProductCreate);
 $("auction-form").addEventListener("submit", handleAuctionCreate);
-$("credit-form").addEventListener("submit", handleTestCredit);
 $("admin-refresh").addEventListener("click", async () => { await Promise.all([loadProductsForAdmin(),loadAdminDashboard()]); toast("Panel actualizado."); });
 $("forgot-password").addEventListener("click", async () => {
   const email=String($("auth-form").elements.email.value || "").trim();

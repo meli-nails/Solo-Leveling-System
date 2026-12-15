@@ -84,6 +84,7 @@ function renderAuctions() {
           <div><small>TIEMPO RESTANTE</small><strong class="countdown" data-countdown="${auction.id}">${remaining.label}</strong></div>
         </div>
         <p class="bid-cost">Cada puja cuesta <b>${money(auction.bid_cost_cents)}</b> y aumenta el precio ${money(auction.bid_increment_cents)}. Se cobra aunque no ganes.</p>
+        ${status === "FINALIZADA" ? `<p class="auction-result">${auction.winner_id ? "La subasta finalizó y hay un ganador definido." : "La subasta finalizó sin pujas."}</p>` : ""}
         <button class="button bid-button" data-bid="${auction.id}" ${live && currentUser ? "" : "disabled"}>${!currentUser ? "Ingresá para participar" : live ? "Hacer una puja" : status}</button>
       </div>
     </article>`;
@@ -91,7 +92,7 @@ function renderAuctions() {
 }
 async function loadAuctions() {
   const { data, error } = await supabase.from("auctions")
-    .select("id,status,ends_at,current_price_cents,bid_increment_cents,bid_cost_cents,total_bids,products(id,name,description,image_url,category)")
+    .select("id,status,ends_at,winner_id,current_price_cents,bid_increment_cents,bid_cost_cents,total_bids,products(id,name,description,image_url,category)")
     .in("status", ["scheduled", "live", "ended"]).order("created_at", { ascending: false });
   if (error) {
     console.error("auctions", error);

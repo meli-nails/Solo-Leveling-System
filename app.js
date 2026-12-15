@@ -35,6 +35,8 @@ function setAuthMode(mode) {
   $("name-field").hidden = mode !== "signup";
   $("forgot-password").hidden = mode !== "login";
   $("auth-form").elements.password.autocomplete = mode === "login" ? "current-password" : "new-password";
+  $("auth-form").elements.email.required = !recovery;
+  $("auth-form").elements.email.disabled = recovery;
   $("auth-form").elements.password.value = "";
   setAuthMessage(recovery ? "Ingresá tu nueva contraseña (mínimo 8 caracteres)." : "");
 }

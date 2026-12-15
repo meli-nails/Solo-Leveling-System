@@ -34,9 +34,12 @@ Migraciones aplicadas en el proyecto Supabase `subastas-ars`:
 - `tighten_admin_rls_policies`
 - `optimize_remaining_rls_policies`
 - `admin_test_wallet_credit`
+- `auction_expiration_and_minimal_table_grants`
 
 La función `place_paid_bid` es SECURITY DEFINER de forma intencional para ejecutar el débito, el registro de puja y la actualización de subasta dentro de una única transacción. Tiene `search_path` vacío, valida `auth.uid()` y no permite ejecución a `anon`/PUBLIC. Solo `authenticated` puede invocarla.
 
+
+Las subastas vencidas se cierran automáticamente mediante `pg_cron` (cada minuto), que ejecuta una función privada y marca `status = 'ended'`. El identificador del último pujador válido queda guardado en `winner_id`. Los permisos SQL de las tablas públicas se limitaron a las operaciones necesarias; las políticas RLS siguen controlando qué filas puede ver o modificar cada usuario.
 
 ## Registro, inicio de sesión y recuperación
 

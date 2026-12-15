@@ -1,35 +1,38 @@
-# SOLO SYSTEM — EXTREME PROTOCOL
+# Pujalo — Subastas en vivo
 
-Interfaz web experimental inspirada en el Sistema de Solo Leveling. La prioridad es separar el motor de reglas de la presentación visual y no confundir una declaración del jugador con una misión verificada.
+Plataforma web de subastas con pujas pagas en pesos argentinos (ARS), autenticación, billetera de prueba y administración.
 
-## Estructura
-- `index.html`: estructura de la terminal del jugador.
-- `styles.css`: interfaz holográfica responsive.
-- `app.js`: eventos, renderizado y persistencia local.
-- `index.js`: motor de reglas, misiones, ciclos, pruebas y progresión.
+## Stack
+- Frontend estático: HTML, CSS y JavaScript ES Modules.
+- Backend: Supabase PostgreSQL, Auth y Realtime.
+- Cliente: `@supabase/supabase-js` fijado a `2.57.0`.
 
-## Qué funciona en esta etapa
-- Misiones diarias asignadas por el Sistema con estado individual.
-- Presentación de una declaración con descripción y archivo de evidencia.
-- Estados diferenciados: asignada, declarada/pendiente, aprobada y fallida.
-- Prueba aleatoria de conocimiento con explicación.
-- Atributos, puntos de nivel, rango, EXP, racha y registro preparados en el modelo.
-- Ciclo diario y persistencia local en el navegador.
-- Interfaz adaptable a móvil y escritorio.
+## Funcionalidad implementada
+- Registro e inicio de sesión con Supabase Auth.
+- Creación automática de perfil y billetera con saldo inicial cero.
+- Catálogo de subastas y actualización en tiempo real.
+- Puja atómica en PostgreSQL: descuenta el costo, incrementa el precio y reinicia el reloj.
+- Historial contable de débitos de puja.
+- Panel administrativo para productos, subastas y créditos de prueba.
+- RLS habilitado en todas las tablas expuestas.
 
-## Límite importante: verificación
-Esta versión **no tiene backend ni revisión externa**. Los archivos seleccionados no se suben a ningún servidor; solo se conserva su nombre y metadatos en el navegador. Por eso:
-- Una misión presentada queda como `DECLARED / PENDING REVIEW`.
-- Una declaración o una foto no se consideran prueba concluyente.
-- No se otorga EXP por misiones reales hasta incorporar un proceso de validación fiable.
-- Los datos de `localStorage` pueden ser modificados por el usuario; no es un almacenamiento anti-trampas.
+## Configuración
+La URL del proyecto y la publishable key se configuran en `app.js`. La publishable key es pública y está protegida por las políticas RLS. Nunca colocar una secret/service-role key en el frontend.
 
-No se debe describir esta etapa como un sistema anti-cheat seguro. La siguiente fase técnica necesaria es backend con autenticación, almacenamiento de evidencias, historial inmutable y validadores adecuados por tipo de misión.
+## Rol administrador
+El panel requiere que un usuario tenga `app_metadata.role = admin`, asignado desde un entorno administrativo confiable de Supabase. No usar `user_metadata` para autorización. Después de cambiar los metadatos, cerrar sesión y volver a entrar para renovar el JWT.
 
-## Seguridad del jugador
-La dificultad EXTREME no autoriza privación de sueño o comida, ejercicio peligroso, entrenar con dolor ni castigos económicos. Las rutinas físicas deben adaptarse al nivel inicial, progresar gradualmente y contemplar enfermedad y emergencias.
+## Dinero y pruebas
+Esta versión usa importes enteros en centavos ARS y créditos de prueba. No procesa depósitos, retiros ni pagos reales. El administrador puede acreditar saldo de prueba y queda un movimiento contable. Antes de habilitar dinero real se requiere revisión legal/regulatoria, proveedor de pagos, webhooks verificados, conciliación, política de devoluciones y controles antifraude.
 
-## Ejecutar
-Publicar en GitHub Pages o servir la carpeta mediante un servidor estático local. Se usa JavaScript ES Modules (`type="module"`).
+## Publicación
+Se puede publicar como sitio estático (por ejemplo GitHub Pages). Configurar en Supabase Auth la URL del sitio y sus redirect URLs. Para producción, utilizar un dominio HTTPS propio y configurar límites de autenticación/CAPTCHA.
 
-**Build:** 0.2.0 — Core engine + evidence workflow
+## Base de datos
+Migraciones aplicadas en el proyecto Supabase `subastas-ars`:
+- `initial_auction_platform_schema`
+- `tighten_admin_rls_policies`
+- `optimize_remaining_rls_policies`
+- `admin_test_wallet_credit`
+
+La función `place_paid_bid` es SECURITY DEFINER de forma intencional para ejecutar el débito, el registro de puja y la actualización de subasta dentro de una única transacción. Tiene `search_path` vacío, valida `auth.uid()` y no permite ejecución a `anon`/PUBLIC. Solo `authenticated` puede invocarla.

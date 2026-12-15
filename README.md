@@ -59,3 +59,15 @@ Para habilitar la cuenta administradora inicial:
 3. El responsable asigna el rol desde un entorno administrativo seguro de Supabase (nunca desde el navegador). Luego cerrar sesión y volver a ingresar para renovar el JWT.
 
 El panel permite crear productos, publicar subastas, acreditar saldo de prueba, consultar métricas y revisar las últimas pujas. El crédito es simulado: no habilita depósitos ni pagos reales.
+
+
+## Billetera prepaga y recargas
+
+- Los usuarios cargan saldo antes de pujar. Cada puja descuenta ARS $1.000 (configuración actual de la subasta).
+- Se agregó la tabla `wallet_topups`, con estados pendientes/aprobados/rechazados y una referencia idempotente por recarga.
+- La Edge Function `mercadopago-topups` crea el checkout y procesa Webhooks verificados de Mercado Pago. El saldo sólo se acredita después de consultar el pago en la API de Mercado Pago, comprobar estado aprobado, moneda ARS e importe exacto, y ejecutar una función SQL transaccional e idempotente.
+- La tarjeta se captura dentro de Checkout de Mercado Pago; Pujalo no almacena número, vencimiento ni CVV.
+- La recarga admite actualmente entre ARS $1.000 y $500.000.
+- Para habilitar pagos se deben configurar los secretos `MP_ACCESS_TOKEN` y `MP_WEBHOOK_SECRET` en Supabase > Edge Functions > Secrets. No deben incluirse en GitHub ni en el frontend.
+- La URL de Webhook que se configura en Mercado Pago es `https://vrdvgfgwrdmoldzheefg.supabase.co/functions/v1/mercadopago-topups?action=webhook`. Activar notificaciones de pagos y usar la firma secreta de Webhooks.
+- Mantener el entorno de prueba hasta validar pagos aprobados, rechazados, pendientes, notificaciones repetidas y reintentos. No habilitar producción antes de revisar requisitos legales y comerciales aplicables.

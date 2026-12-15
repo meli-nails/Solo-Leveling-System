@@ -17,3 +17,5 @@
 @media(max-width:650px){.admin-overview{gap:8px}.admin-overview article{padding:13px 10px}.admin-overview small{font-size:8px}.admin-overview strong{font-size:23px}.account-name{display:none!important}}
 
 .auction-result{margin:0 0 14px;padding:10px 12px;border:1px solid #4b416a;border-radius:10px;background:#25213a;color:#d8c9ff;font-size:12px;font-weight:600}
+
+.button:disabled{opacity:.55;cursor:not-allowed;transform:none;filter:none;box-shadow:none}

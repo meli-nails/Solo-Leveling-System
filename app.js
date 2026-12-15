@@ -25,12 +25,18 @@ function setAuthMessage(message, isError = false) {
 }
 function setAuthMode(mode) {
   authMode = mode;
-  document.querySelectorAll("[data-mode]").forEach((button) => button.classList.toggle("active", button.dataset.mode === mode));
-  $("auth-title").textContent = mode === "login" ? "Ingresá y participá" : "Creá tu cuenta";
-  $("auth-submit").textContent = mode === "login" ? "Ingresar" : "Crear cuenta";
+  const recovery = mode === "recovery";
+  document.querySelectorAll("[data-mode]").forEach((button) => {
+    button.hidden = recovery;
+    button.classList.toggle("active", button.dataset.mode === mode);
+  });
+  $("auth-title").textContent = recovery ? "Elegí una nueva contraseña" : mode === "login" ? "Ingresá y participá" : "Creá tu cuenta";
+  $("auth-submit").textContent = recovery ? "Guardar contraseña" : mode === "login" ? "Ingresar" : "Crear cuenta";
   $("name-field").hidden = mode !== "signup";
+  $("forgot-password").hidden = mode !== "login";
   $("auth-form").elements.password.autocomplete = mode === "login" ? "current-password" : "new-password";
-  setAuthMessage("");
+  $("auth-form").elements.password.value = "";
+  setAuthMessage(recovery ? "Ingresá tu nueva contraseña (mínimo 8 caracteres)." : "");
 }
 function openAuth() { $("auth-modal").hidden = false; setAuthMode("login"); }
 function closeAuth() { $("auth-modal").hidden = true; }
@@ -124,7 +130,12 @@ async function handleAuthSubmit(event) {
   submit.disabled = true;
   setAuthMessage("Procesando…");
   try {
-    if (authMode === "signup") {
+    if (authMode === "recovery") {
+      const { error } = await supabase.auth.updateUser({ password });
+      if (error) throw error;
+      closeAuth();
+      toast("Contraseña actualizada correctamente.");
+    } else if (authMode === "signup") {
       const display_name = String(form.get("display_name") || "").trim();
       const { data, error } = await supabase.auth.signUp({ email, password, options: { data: { display_name }, emailRedirectTo: window.location.origin + window.location.pathname } });
       if (error) throw error;
@@ -233,7 +244,13 @@ $("forgot-password").addEventListener("click", async () => {
 });
 $("year").textContent = new Date().getFullYear();
 
-supabase.auth.onAuthStateChange((_event, session) => { queueMicrotask(() => refreshSession(session?.user || null)); });
+supabase.auth.onAuthStateChange((event, session) => {
+  if (event === "PASSWORD_RECOVERY") {
+    $("auth-modal").hidden = false;
+    setAuthMode("recovery");
+  }
+  queueMicrotask(() => refreshSession(session?.user || null));
+});
 await loadAuctions();
 realtimeChannel = supabase.channel("public-auctions").on("postgres_changes", { event:"*", schema:"public", table:"auctions" }, () => loadAuctions()).subscribe();
 window.setInterval(() => {

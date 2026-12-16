@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#171923">
 <meta name="application-name" content="Pujalo">
-<meta name="build-version" content="pujalo-mobile-v4-20261216-01">
+<meta name="build-version" content="pujalo-mobile-v5-20261216-01">
 <meta name="description" content="Participá en subastas online en Argentina. Consultá productos, costos por puja y tiempos disponibles antes de ofertar.">
 <meta name="robots" content="index,follow,max-image-preview:large">
 <link rel="canonical" href="https://meli-nails.github.io/Solo-Leveling-System/">
@@ -22,7 +22,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Newsreader:opsz,wght@6..72,500;6..72,600;6..72,700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=pujalo-mobile-v4-20261216-01">
+<link rel="stylesheet" href="styles.css?v=pujalo-mobile-v5-20261216-01">
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -83,7 +83,7 @@
 <section id="inicio" class="hero">
   <div class="hero-copy">
     <p class="hero-eyebrow">SUBASTAS ONLINE · ARGENTINA</p>
-    <h1>Subastas en vivo.<br><span>Con reglas claras.</span></h1>
+    <h1>Subastas online.<br><span>Reglas claras.</span></h1>
     <p>Explorá productos, consultá el costo de cada puja y conocé cuánto tiempo queda antes de participar.</p>
     <a class="button button-primary" href="#subastas">Explorar subastas <span aria-hidden="true">→</span></a>
   </div>
@@ -103,13 +103,26 @@
     <a class="view-all" href="#auction-grid">Ver todas <span aria-hidden="true">⟶</span></a>
   </div>
   <div id="auction-grid" class="auction-grid"><div class="loading-card">Cargando subastas…</div></div>
-  <p id="auction-empty" class="empty-state" hidden>Todavía no hay subastas publicadas. Volvé pronto para descubrir las primeras oportunidades.</p>
+  <p id="auction-empty" class="empty-state" hidden>No hay subastas activas en este momento. Estamos preparando las próximas oportunidades.</p>
 </section>
 
-<section class="trust-strip" aria-label="Información sobre las pujas">
-  <p><strong>01</strong><span>El costo de cada puja se informa antes de participar.</span></p>
-  <p><strong>02</strong><span>El importe se descuenta del saldo al registrar la puja.</span></p>
-  <p><strong>03</strong><span>Las recargas se acreditan cuando Mercado Pago confirma el pago.</span></p>
+<section class="trust-strip" aria-label="Ventajas y condiciones de Pujalo">
+  <article class="trust-card">
+    <span class="trust-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3 4.5 6v5.2c0 4.7 3.1 8 7.5 9.8 4.4-1.8 7.5-5.1 7.5-9.8V6L12 3Z" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="m8.5 12 2.2 2.2 4.8-4.8" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+    <span><b>Costos visibles</b><small>Sabés cuánto cuesta pujar antes de confirmar.</small></span>
+  </article>
+  <article class="trust-card">
+    <span class="trust-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 7.5h16v11H4zM4 10h16M7 15h4" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"/><path d="M7 4h13" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></span>
+    <span><b>Saldo a la vista</b><small>El importe se descuenta al registrar la puja.</small></span>
+  </article>
+  <article class="trust-card">
+    <span class="trust-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 12h16v8H4zM3 8h18v4H3zM12 8v12M12 8H8.5a2 2 0 1 1 2-2L12 8Zm0 0h3.5a2 2 0 1 0-2-2L12 8Z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg></span>
+    <span><b>Recargas online</b><small>Mercado Pago acredita cuando confirma el pago.</small></span>
+  </article>
+  <article class="trust-card">
+    <span class="trust-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 4h8v4a4 4 0 0 1-8 0V4ZM8 6H4v2a4 4 0 0 0 4 4m8-6h4v2a4 4 0 0 1-4 4m-4 0v5m-4 3h8m-6-3h4" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+    <span><b>Subastas en vivo</b><small>Seguí el reloj y participá mientras estén activas.</small></span>
+  </article>
 </section>
 
 <section id="como-funciona" class="how-section">
@@ -224,6 +237,6 @@
   </section>
 </div>
 <div id="toast" class="toast" role="status" aria-live="polite"></div>
-<script type="module" src="app.js?v=pujalo-mobile-v4-20261216-01"></script>
+<script type="module" src="app.js?v=pujalo-mobile-v5-20261216-01"></script>
 </body>
 </html>

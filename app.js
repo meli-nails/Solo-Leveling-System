@@ -99,7 +99,7 @@ function formatRemaining(endsAt) {
 }
 function renderAuctions() {
   const grid = $("auction-grid");
-  const visible = auctions.filter((auction) => auction.products);
+  const visible = auctions.filter((auction) => auction.products && auction.status !== "ended" && formatRemaining(auction.ends_at).seconds > 0);
   $("auction-empty").hidden = visible.length > 0;
   if (!visible.length) { grid.innerHTML = ""; return; }
 

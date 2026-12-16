@@ -342,3 +342,307 @@ button, a { -webkit-tap-highlight-color: transparent; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; animation-duration: .01ms !important; }
 }
+
+/* Pujalo premium layer — vanilla CSS patterns inspired by component-library motion and glow-card conventions. */
+:root {
+  color-scheme: dark;
+  --page: #090b16;
+  --surface: #141729;
+  --line: #2a2e46;
+  --text: #f2f1fb;
+  --muted: #a4a8ba;
+  --muted-dark: #c3c6d4;
+  --surface-raised: #191d32;
+  --purple-soft: #c79aff;
+}
+html { scroll-padding-top: 96px; }
+body {
+  color: var(--text);
+  background:
+    radial-gradient(ellipse at 12% 28%, #34145a24 0, transparent 36%),
+    radial-gradient(ellipse at 88% 68%, #20245a22 0, transparent 40%),
+    #090b16;
+}
+.topbar {
+  position: sticky;
+  top: 0;
+  min-height: 76px;
+  background: #0b0d18eF;
+  border-bottom-color: #34304b;
+  box-shadow: 0 8px 28px #03040a44;
+  -webkit-backdrop-filter: blur(18px);
+  backdrop-filter: blur(18px);
+}
+.brand-symbol { color: #b45cff; filter: drop-shadow(0 0 12px #a51cff70); }
+.brand > span { text-shadow: 0 2px 20px #a51cff20; }
+.desktop-nav a { color: #c5c7d5; }
+.desktop-nav a:hover, .desktop-nav a.nav-active { color: #d8b4ff; }
+.desktop-nav a.nav-active::after { box-shadow: 0 0 14px #a51cff90; }
+.button { position: relative; isolation: isolate; }
+.button-primary, .button-register, .bid-button {
+  background: linear-gradient(112deg, #b12cff 0%, #8520d9 48%, #5f16ae 100%);
+  box-shadow: 0 8px 24px #8314d94a, inset 0 1px 0 #ffffff30;
+}
+.button-primary::after, .button-register::after, .bid-button::after {
+  content: "";
+  position: absolute;
+  inset: 1px;
+  z-index: -1;
+  border-radius: inherit;
+  background: linear-gradient(120deg, #ffffff18, transparent 42%);
+  pointer-events: none;
+}
+.button-login { border-color: #55516c; background: #ffffff06; }
+.button-login:hover { border-color: #b77aff; background: #a51cff12; }
+.button-quiet { background: #1b1e31; border-color: #3b3e57; }
+.button-wallet { background: #251638; border-color: #7542a3; }
+.wallet-balance { color: #e6d5ff; background: #191427; border-color: #6b3c99; }
+
+.hero {
+  max-width: none;
+  min-height: 410px;
+  border-bottom: 1px solid #29233c;
+  box-shadow: inset 0 -1px 0 #ffffff06;
+}
+.hero-backdrop {
+  background:
+    radial-gradient(ellipse at 78% 46%, #8b31ed55 0, transparent 34%),
+    radial-gradient(ellipse at 68% 78%, #4c2a7770 0, transparent 48%),
+    linear-gradient(108deg, #080a15 0%, #111427 54%, #090b17 100%);
+}
+.hero h1 span, .hero h2 span { color: #bb69ff; }
+.hero-gavel { filter: drop-shadow(0 26px 30px #000b) drop-shadow(0 0 30px #9d40ff42); }
+.hero .button-primary { min-width: 194px; }
+.hero-dots i.active { background: #c078ff; box-shadow: 0 0 14px #a51cff; }
+
+.auctions-section { padding-top: 34px; padding-bottom: 27px; }
+.section-heading h2 { color: #f4f1fc; }
+.heading-star { color: #bc6aff; text-shadow: 0 0 18px #a51cff70; }
+.view-all { color: #c58aff; }
+.view-all:hover { color: #e1c5ff; }
+.auction-grid { gap: 18px; }
+.auction-card {
+  position: relative;
+  isolation: isolate;
+  background: linear-gradient(155deg, #191d32 0%, #111426 100%);
+  border: 1px solid #2c3048;
+  border-radius: 19px;
+  box-shadow: 0 12px 32px #02030a45, inset 0 1px 0 #ffffff09;
+  transition: transform .24s cubic-bezier(.2,.75,.25,1), border-color .24s, box-shadow .24s;
+}
+.auction-card::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  border-radius: inherit;
+  background: radial-gradient(circle at 85% 0%, #9f49ff19, transparent 42%);
+  opacity: .8;
+  pointer-events: none;
+}
+.auction-card:hover {
+  transform: translateY(-5px);
+  border-color: #7650a2;
+  box-shadow: 0 20px 42px #02030a70, 0 0 24px #8d2be31c;
+}
+.auction-image { background: linear-gradient(145deg, #20243b, #111426); }
+.auction-image::after {
+  content: "";
+  position: absolute;
+  inset: 35% 0 0;
+  background: linear-gradient(180deg, transparent, #090b16a6);
+  pointer-events: none;
+}
+.auction-image img { transition: transform .55s cubic-bezier(.2,.75,.25,1); }
+.auction-card:hover .auction-image img { transform: scale(1.045); }
+.auction-placeholder {
+  color: #cc9bff;
+  background: radial-gradient(circle at 50% 35%, #3a2856, #15182b 72%);
+}
+.auction-time {
+  z-index: 1;
+  padding: 8px 11px;
+  border: 1px solid #ffffff28;
+  background: #090b16c9;
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+  box-shadow: 0 7px 20px #0005;
+}
+.auction-time.ended { color: #d0d2dc; background: #282c3dcf; }
+.auction-body { padding: 16px 16px 17px; }
+.auction-meta { color: #a3a7bb; }
+.auction-meta .status-live {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 8px;
+  border: 1px solid #2a815c75;
+  border-radius: 30px;
+  color: #70e4ae;
+  background: #123d2c65;
+  letter-spacing: .45px;
+}
+.auction-meta .status-live::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #5ce0a0;
+  box-shadow: 0 0 10px #5ce0a0b8;
+  animation: pujalo-live-pulse 1.8s ease-in-out infinite;
+}
+.auction-body h3 { color: #f4f1fc; }
+.auction-description { color: #a3a8bb; }
+.auction-numbers strong {
+  color: #d29aff;
+  text-shadow: 0 0 22px #9b39eb26;
+}
+.auction-numbers .current-bid { color: #c0c3d1; }
+.bid-cost { color: #a0a5b9; }
+.bid-cost b { color: #e1c7ff; }
+.bid-button { border: 1px solid #c47aff50; }
+.auction-result { color: #c5c8d7; }
+.loading-card, .empty-state {
+  color: #bec2d2;
+  background: linear-gradient(145deg, #171b2e, #111426);
+  border: 1px dashed #514267;
+}
+.benefit-grid { padding-bottom: 25px; }
+.benefit-card {
+  position: relative;
+  overflow: hidden;
+  min-height: 88px;
+  border: 1px solid #2b3048;
+  color: #f0eef9;
+  background: linear-gradient(145deg, #191d31, #111526);
+  box-shadow: inset 0 1px 0 #ffffff08, 0 8px 22px #02030a25;
+  transition: transform .22s, border-color .22s, box-shadow .22s;
+}
+.benefit-card::after {
+  content: "";
+  position: absolute;
+  width: 100px;
+  height: 100px;
+  right: -54px;
+  top: -62px;
+  border-radius: 50%;
+  background: #a51cff20;
+  filter: blur(10px);
+}
+.benefit-card svg { color: #bd79ff; filter: drop-shadow(0 0 10px #8b18e84d); }
+.benefit-card span { position: relative; z-index: 1; }
+.benefit-card:hover { transform: translateY(-3px); border-color: #6e4b95; box-shadow: 0 12px 28px #02030a45, 0 0 18px #8b18e817; }
+
+.how-section { padding-bottom: 22px; }
+.how-banner {
+  border: 1px solid #45305f;
+  background:
+    radial-gradient(ellipse at 88% 5%, #8b27d43a 0, transparent 40%),
+    linear-gradient(112deg, #0d1020 0%, #17152c 62%, #241039 100%);
+  box-shadow: 0 16px 38px #02030a4d, inset 0 1px 0 #ffffff0b;
+}
+.how-icon { color: #c078ff; }
+.button-more { border-color: #a958f0; background: #a51cff12; }
+.button-more:hover { background: #a51cff2b; box-shadow: 0 0 22px #a51cff2b; }
+.how-details { color: #f4f1fc; }
+.steps article {
+  border-color: #30354d;
+  background: linear-gradient(145deg, #191d31, #121627);
+  box-shadow: inset 0 1px 0 #ffffff08, 0 8px 20px #02030a25;
+}
+.steps article > b { color: #c58aff; }
+.steps h3 { color: #f1eef9; }
+.steps p { color: #a7adbf; }
+.rules-section details {
+  border-color: #30344b;
+  background: #121627;
+  color: #bbc0d0;
+}
+.rules-section summary { color: #e7e2f4; }
+.rules-section summary::marker { color: #bb70ff; }
+.rules-section p { color: #aeb4c5; }
+
+.admin-section { border-top-color: #2a2e45; }
+.admin-section .section-heading h2 { color: #f4f1fc; }
+.admin-section .section-heading p { color: #a7adbf; }
+.admin-eyebrow { color: #c58aff; }
+.admin-badge { border-color: #744a9c; color: #d0a5ff; background: #9a46e811; }
+.admin-overview article, .admin-card {
+  border-color: #30354d;
+  background: linear-gradient(145deg, #191d31, #121627);
+  box-shadow: inset 0 1px 0 #ffffff08, 0 8px 20px #02030a25;
+}
+.admin-overview small, .admin-card small { color: #a5aabd; }
+.admin-overview strong { color: #d09aff; }
+.admin-card h3 { color: #f2effb; }
+.admin-card label { color: #c4c7d5; }
+.admin-card input, .admin-card textarea, .admin-card select {
+  color: #f3f0fa;
+  border-color: #3b405a;
+  background: #0e1222;
+}
+.admin-card input::placeholder, .admin-card textarea::placeholder { color: #777f96; }
+.admin-card input:focus, .admin-card textarea:focus, .admin-card select:focus {
+  border-color: #a65bff;
+  box-shadow: 0 0 0 3px #a51cff25;
+}
+.admin-table th, .admin-table td { border-bottom-color: #2d3248; }
+.admin-table th { color: #ce9cff; }
+.admin-table td { color: #d0d2df; }
+.admin-table code { color: #c996ff; }
+
+.site-footer {
+  border-top-color: #2a2e45;
+  color: #9ca3b7;
+}
+.site-footer .brand > span { color: #f0edf9; }
+.site-footer .brand-symbol { color: #b45cff; }
+.bottom-nav {
+  border-top-color: #39304d;
+  background: #0b0d18f2;
+  box-shadow: 0 -10px 28px #02030a80;
+  -webkit-backdrop-filter: blur(18px);
+  backdrop-filter: blur(18px);
+}
+.bottom-nav-item { color: #aeb3c5; }
+.bottom-nav-item.active { color: #cb8aff; }
+.bottom-nav-item.active::after { background: #b65bff; box-shadow: 0 0 12px #a51cffad; }
+
+.auth-modal {
+  border-color: #55406e;
+  background: linear-gradient(145deg, #1b1d30, #111526);
+  box-shadow: 0 28px 90px #000b, 0 0 40px #8b18e81a;
+}
+.auth-modal input { border-color: #444962; background: #0c1020; }
+.auth-modal input:focus { border-color: #b86bff; box-shadow: 0 0 0 3px #a51cff22; }
+.auth-tabs { background: #0c1020; }
+.auth-tabs button.active { background: #39294f; color: #f5eaff; }
+.toast {
+  border-color: #704a91;
+  background: #171a2b;
+  box-shadow: 0 14px 38px #0009, 0 0 22px #8b18e81c;
+}
+
+@keyframes pujalo-live-pulse {
+  0%, 100% { opacity: 1; box-shadow: 0 0 0 0 #5ce0a000; }
+  50% { opacity: .72; box-shadow: 0 0 0 5px #5ce0a018; }
+}
+@media (max-width: 760px) {
+  html { scroll-padding-top: 82px; }
+  .topbar { min-height: 74px; }
+  .hero { min-height: 438px; border-bottom-color: #39284f; }
+  .auctions-section { padding-top: 28px; }
+  .auction-grid { gap: 13px; }
+  .auction-card { min-height: 194px; }
+  .auction-body { padding: 12px 12px 11px; }
+  .benefit-grid { padding-bottom: 19px; }
+  .benefit-card { min-height: 88px; }
+  .how-banner { border-color: #49335f; }
+  .bottom-nav-item.active::after { bottom: -7px; }
+}
+@media (hover: none) {
+  .auction-card:hover, .benefit-card:hover { transform: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .auction-meta .status-live::before { animation: none; }
+}

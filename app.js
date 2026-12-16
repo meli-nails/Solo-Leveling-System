@@ -135,6 +135,15 @@ function renderAuctions() {
       </div>
     </article>`;
   }).join("");
+
+  grid.querySelectorAll(".auction-image img").forEach((imageNode) => {
+    imageNode.addEventListener("error", () => {
+      const fallback = document.createElement("span");
+      fallback.className = "auction-placeholder";
+      fallback.textContent = "Foto no disponible";
+      imageNode.replaceWith(fallback);
+    }, { once: true });
+  });
 }
 
 async function loadAuctions() {

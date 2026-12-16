@@ -112,7 +112,7 @@ function renderAuctions() {
     const status = live ? "EN VIVO" : auction.status === "ended" || remaining.seconds === 0 ? "FINALIZADA" : "PROGRAMADA";
     const image = product.image_url
       ? `<img src="${escapeHtml(product.image_url)}" alt="${escapeHtml(product.name)}" loading="lazy">`
-      : '<span class="auction-placeholder" aria-hidden="true">✦</span>';
+      : '<span class="auction-placeholder">Imagen no disponible</span>';
     const bidCount = Number(auction.total_bids || 0);
     const bidCost = money(auction.bid_cost_cents);
 

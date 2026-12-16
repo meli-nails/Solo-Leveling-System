@@ -354,8 +354,9 @@ button, a { -webkit-tap-highlight-color: transparent; }
   --line: oklch(34% .022 262);
   --text: oklch(95% .008 262);
   --muted: oklch(74% .018 262);
-  --accent: oklch(66% .13 294);
-  --accent-hover: oklch(72% .12 294);
+  --accent: oklch(52% .14 294);
+  --accent-strong: oklch(58% .13 294);
+  --accent-hover: oklch(76% .10 294);
   --success: oklch(76% .12 154);
   --font: "Manrope", sans-serif;
   --display: "Newsreader", Georgia, serif;
@@ -379,7 +380,7 @@ body { color: var(--text); background: var(--page); font-family: var(--font); }
 .button-primary, .button-register, .bid-button {
   color: #fff; background: var(--accent); border: 1px solid var(--accent); box-shadow: none;
 }
-.button-primary:hover, .button-register:hover, .bid-button:hover { background: var(--accent-hover); border-color: var(--accent-hover); }
+.button-primary:hover, .button-register:hover, .bid-button:hover { background: var(--accent-strong); border-color: var(--accent-strong); }
 .button-primary::after, .button-register::after, .bid-button::after { display: none; }
 .button-login { color: var(--text); border: 1px solid var(--line); background: transparent; }
 .button-login:hover { border-color: var(--accent); background: transparent; }
@@ -392,7 +393,7 @@ body { color: var(--text); background: var(--page); font-family: var(--font); }
   width: min(1240px, 100%); min-height: 370px; margin: 0 auto; padding: 58px clamp(24px, 5vw, 64px);
   background: transparent; border: 0; border-bottom: 1px solid var(--line); border-radius: 0; box-shadow: none;
 }
-.hero-backdrop, .hero-gavel, .hero-dots { display: none !important; }
+.hero-backdrop, .hero-gavel, .hero-dots, .hero::after { display: none !important; }
 .hero-copy { width: min(690px, 68%); }
 .hero-eyebrow { margin: 0 0 14px; color: var(--accent-hover); font: 700 10px/1.2 var(--font); letter-spacing: 1.5px; }
 .hero h1 {
@@ -569,3 +570,6 @@ button, .button, .bottom-nav-item { touch-action: manipulation; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
 }
+
+/* Remove inherited decorative bid glyph from the original stylesheet. */
+.bid-button::before { display: none !important; }

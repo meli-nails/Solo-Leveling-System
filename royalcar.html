@@ -1,0 +1,1820 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>RoyalCar - Luxury Car Dealer</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  /* ─── RESET & BASE ─────────────────────────────────────────── */
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --black:    #0b0d10;
+    --white:    #ffffff;
+    --offwhite: #fcfcfd;
+    --gray:     #c8ccd2;
+    --muted:    #5b616a;
+    --red:      #e60022;
+    --shadow:   rgba(212,212,214,0.22) 0px 0px 15px 5px;
+    --nav-h:    62px;
+    --radius-sm: 12px;
+    --radius-md: 14px;
+    --radius-lg: 24px;
+    --max-w:    1300px;
+    --font:     'Manrope', sans-serif;
+    --ease:     cubic-bezier(.25,.46,.45,.94);
+  }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: var(--font);
+    background: var(--offwhite);
+    color: var(--black);
+    -webkit-font-smoothing: antialiased;
+    overflow-x: hidden;
+  }
+
+  a { text-decoration: none; color: inherit; }
+  img { display: block; max-width: 100%; }
+  ul, ol { list-style: none; }
+
+  /* ─── UTILITY ──────────────────────────────────────────────── */
+  .container {
+    width: 100%;
+    max-width: var(--max-w);
+    margin: 0 auto;
+    padding: 0 20px;
+  }
+
+  /* ─── NAVBAR ───────────────────────────────────────────────── */
+  .navbar {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    z-index: 100;
+    background: rgba(255,255,255,0.85);
+    backdrop-filter: blur(5px);
+    -webkit-backdrop-filter: blur(5px);
+    box-shadow: var(--shadow);
+    transition: background .3s var(--ease);
+  }
+
+  .navbar__inner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 52px;
+    max-width: var(--max-w);
+    margin: 0 auto;
+    padding: 13px 20px;
+  }
+
+  .navbar__logo {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 20px;
+    font-weight: 800;
+    letter-spacing: -.03em;
+    color: var(--black);
+    white-space: nowrap;
+  }
+
+  .navbar__logo svg { width: 140px; height: 24px; }
+
+  .navbar__links {
+    display: flex;
+    align-items: center;
+    gap: 0;
+    flex: 1;
+  }
+
+  .navbar__link {
+    position: relative;
+    padding: 6px 12px;
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--black);
+    letter-spacing: .01em;
+    overflow: hidden;
+  }
+
+  .navbar__link::after {
+    content: '';
+    position: absolute;
+    bottom: 0; right: 0;
+    width: 50%; height: 2px;
+    background: var(--black);
+    transform: translateX(100%);
+    transition: transform .3s var(--ease);
+  }
+
+  .navbar__link:hover::after { transform: translateX(0); }
+
+  .navbar__cta {
+    display: inline-flex;
+    align-items: center;
+    padding: 14px 17px;
+    background: var(--black);
+    color: var(--white);
+    border-radius: 100px;
+    font-size: 15px;
+    font-weight: 600;
+    letter-spacing: .03em;
+    box-shadow: var(--shadow);
+    overflow: hidden;
+    position: relative;
+    transition: opacity .2s;
+    white-space: nowrap;
+  }
+
+  .navbar__cta:hover { opacity: .85; }
+
+  /* Hamburger */
+  .navbar__hamburger {
+    display: none;
+    flex-direction: column;
+    gap: 5px;
+    cursor: pointer;
+    padding: 4px;
+    background: none;
+    border: none;
+  }
+
+  .navbar__hamburger span {
+    display: block;
+    width: 22px; height: 2.5px;
+    background: var(--black);
+    border-radius: 2px;
+    transition: transform .3s var(--ease), opacity .3s;
+  }
+
+  /* Mobile nav overlay */
+  .mobile-nav {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(255,255,255,0.97);
+    backdrop-filter: blur(6px);
+    z-index: 99;
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: center;
+    padding: 60px 30px;
+    gap: 28px;
+  }
+
+  .mobile-nav.open { display: flex; }
+  .mobile-nav a { font-size: 28px; font-weight: 700; letter-spacing: -.03em; color: var(--black); }
+
+  .mobile-nav__close {
+    position: absolute;
+    top: 20px; right: 20px;
+    background: none; border: none;
+    font-size: 28px; cursor: pointer; color: var(--black);
+  }
+
+  /* ─── HERO ─────────────────────────────────────────────────── */
+  .hero {
+    position: relative;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    padding: 120px 20px 20px;
+    background: var(--offwhite);
+  }
+
+  .hero__bg {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+  }
+
+  .hero__bg img {
+    width: 100%; height: 100%;
+    object-fit: cover;
+    object-position: center;
+  }
+
+  .hero__bg::after {
+    content: '';
+    position: absolute;
+    bottom: 0; left: 0; right: 0;
+    height: 25%;
+    background: linear-gradient(to bottom, rgba(252,252,253,0), var(--offwhite));
+  }
+
+  .hero__content {
+    position: relative;
+    z-index: 2;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 20px;
+    max-width: 900px;
+    text-align: center;
+  }
+
+  .hero__title {
+    font-size: clamp(40px, 7vw, 71px);
+    font-weight: 700;
+    letter-spacing: -.04em;
+    line-height: 1.1em;
+    background: linear-gradient(0deg, var(--gray), var(--black));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    text-transform: capitalize;
+  }
+
+  .hero__title span {
+    display: block;
+    background: linear-gradient(0deg, var(--gray), var(--black));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  .hero__sub {
+    font-size: clamp(18px, 2vw, 20px);
+    color: var(--muted);
+    letter-spacing: .01em;
+    line-height: 1.5em;
+    max-width: 480px;
+  }
+
+  /* ─── BRAND TICKER ─────────────────────────────────────────── */
+  .ticker {
+    position: absolute;
+    bottom: 20px; left: 0; right: 0;
+    z-index: 3;
+    overflow: hidden;
+    mask-image: linear-gradient(to right, transparent, black 15%, black 85%, transparent);
+    -webkit-mask-image: linear-gradient(to right, transparent, black 15%, black 85%, transparent);
+  }
+
+  .ticker__track {
+    display: flex;
+    gap: 100px;
+    width: max-content;
+    animation: ticker-scroll 28s linear infinite;
+  }
+
+  @keyframes ticker-scroll {
+    0%   { transform: translateX(0); }
+    100% { transform: translateX(-50%); }
+  }
+
+  .ticker__track:hover { animation-play-state: paused; }
+
+  .ticker__item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    opacity: .65;
+    white-space: nowrap;
+    font-size: 19px;
+    font-weight: 700;
+    letter-spacing: -.04em;
+    color: var(--black);
+  }
+
+  .ticker__item img { width: 30px; height: 30px; object-fit: contain; }
+
+  /* ─── SECTION BASE ─────────────────────────────────────────── */
+  .section {
+    width: 100%;
+    padding: 120px 20px 60px;
+  }
+
+  .section--invert { padding: 60px 20px 120px; }
+
+  .section__inner {
+    max-width: var(--max-w);
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    gap: 52px;
+  }
+
+  .section__head {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+    text-align: center;
+  }
+
+  .section__title {
+    font-size: clamp(32px, 5vw, 55px);
+    font-weight: 700;
+    letter-spacing: -.04em;
+    line-height: 1.2em;
+    text-transform: capitalize;
+    color: var(--black);
+  }
+
+  .section__sub {
+    font-size: 20px;
+    color: var(--muted);
+    letter-spacing: .01em;
+    line-height: 1.5em;
+    max-width: 600px;
+  }
+
+  /* ─── BUTTON ───────────────────────────────────────────────── */
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 14px 17px;
+    border-radius: 100px;
+    font-family: var(--font);
+    font-size: 15px;
+    font-weight: 600;
+    letter-spacing: .03em;
+    cursor: pointer;
+    border: none;
+    transition: opacity .2s, transform .2s var(--ease);
+    position: relative;
+    overflow: hidden;
+  }
+
+  .btn:hover { opacity: .85; transform: translateY(-1px); }
+  .btn:active { transform: translateY(0); }
+
+  .btn--dark {
+    background: var(--black);
+    color: var(--white);
+    box-shadow: var(--shadow);
+  }
+
+  .btn--light {
+    background: var(--white);
+    color: var(--black);
+    box-shadow: var(--shadow);
+  }
+
+  /* ─── VEHICLE GRID ─────────────────────────────────────────── */
+  .vehicles-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 20px;
+  }
+
+  .vehicle-card {
+    position: relative;
+    border-radius: var(--radius-sm);
+    overflow: hidden;
+    height: 480px;
+    cursor: pointer;
+    display: block;
+    transition: transform .4s var(--ease);
+  }
+
+  .vehicle-card:hover { transform: scale(1.015); }
+
+  .vehicle-card img {
+    width: 100%; height: 100%;
+    object-fit: cover;
+    transition: transform .6s var(--ease);
+  }
+
+  .vehicle-card:hover img { transform: scale(1.04); }
+
+  .vehicle-card__overlay {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(rgba(0,0,0,0) 0%, rgba(0,0,0,.2) 7%, rgba(0,0,0,.3) 15%, rgba(0,0,0,.4) 21%, rgba(0,0,0,.5) 33%, rgba(0,0,0,.6) 48%, rgba(0,0,0,.7) 69%, rgba(0,0,0,.8) 100%);
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    padding: 20px;
+    gap: 4px;
+  }
+
+  .vehicle-card__price {
+    font-size: 19px;
+    font-weight: 700;
+    color: var(--gray);
+    letter-spacing: -.04em;
+  }
+
+  .vehicle-card__name {
+    font-size: 26px;
+    font-weight: 700;
+    color: var(--white);
+    letter-spacing: -.02em;
+    line-height: 1.2em;
+    max-width: 80%;
+  }
+
+  /* ─── SERVICES BENTO ───────────────────────────────────────── */
+  .bento {
+    display: flex;
+    gap: 20px;
+    height: 640px;
+  }
+
+  .bento__left {
+    flex: .5;
+    border-radius: var(--radius-sm);
+    overflow: hidden;
+    position: relative;
+  }
+
+  .bento__right {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+  }
+
+  .bento__row {
+    display: flex;
+    gap: 20px;
+    flex: 1;
+  }
+
+  .bento-card {
+    position: relative;
+    border-radius: var(--radius-sm);
+    overflow: hidden;
+    flex: 1;
+  }
+
+  .bento-card img, .bento__left img {
+    width: 100%; height: 100%;
+    object-fit: cover;
+    object-position: center top;
+    transition: transform .6s var(--ease);
+  }
+
+  .bento-card:hover img, .bento__left:hover img { transform: scale(1.04); }
+
+  .bento-card__label, .bento__left__label {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(rgba(0,0,0,0) 0%, rgba(0,0,0,.1) 7%, rgba(0,0,0,.2) 15%, rgba(0,0,0,.3) 21%, rgba(0,0,0,.4) 33%, rgba(0,0,0,.5) 48%, rgba(0,0,0,.6) 69%, rgba(0,0,0,.7) 100%);
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    padding: 20px;
+  }
+
+  .bento-card__label h3, .bento__left__label h3 {
+    font-size: 26px;
+    font-weight: 700;
+    color: var(--white);
+    letter-spacing: -.02em;
+    line-height: 1.2em;
+  }
+
+  .bento__left__label p {
+    font-size: 18px;
+    color: var(--gray);
+    letter-spacing: .01em;
+    line-height: 1.5em;
+    margin-top: 4px;
+  }
+
+  /* ─── SELL CAR SECTION ─────────────────────────────────────── */
+  .sell-section {
+    position: relative;
+    width: 100%;
+    padding: 60px 20px;
+    overflow: hidden;
+  }
+
+  .sell-section__bg {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+  }
+
+  .sell-section__bg img {
+    width: 100%; height: 100%;
+    object-fit: cover;
+    filter: blur(0px);
+  }
+
+  .sell-section__bg::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(var(--offwhite) 0%, rgba(252,252,253,0) 25%, rgba(252,252,253,0) 75%, var(--offwhite) 100%);
+    z-index: 1;
+  }
+
+  .sell-section__inner {
+    position: relative;
+    z-index: 2;
+    max-width: var(--max-w);
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 52px;
+  }
+
+  .sell-section__head { text-align: center; display: flex; flex-direction: column; align-items: center; gap: 16px; }
+
+  /* Lead form */
+  .lead-form {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    width: 400px;
+  }
+
+  .lead-form__input-wrap { flex: 1.5; }
+
+  .lead-form__input {
+    width: 100%;
+    padding: 12px 20px;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--gray);
+    background: rgba(187,187,187,.15);
+    font-family: var(--font);
+    font-size: 16px;
+    font-weight: 500;
+    color: var(--black);
+    letter-spacing: .02em;
+    outline: none;
+    height: 46px;
+    box-shadow: var(--shadow);
+    transition: border-color .2s;
+  }
+
+  .lead-form__input::placeholder { color: var(--muted); }
+  .lead-form__input:focus { border-color: var(--black); }
+
+  /* Process cards */
+  .process-cards {
+    display: flex;
+    gap: 36px;
+    width: 100%;
+    max-width: var(--max-w);
+  }
+
+  .process-card {
+    flex: 1;
+    background: var(--white);
+    border-radius: var(--radius-md);
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    gap: 12px;
+    box-shadow: var(--shadow);
+    min-height: 170px;
+  }
+
+  .process-card__num {
+    font-size: 30px;
+    font-weight: 700;
+    letter-spacing: -.04em;
+    line-height: .8em;
+    background: linear-gradient(0deg, var(--gray), var(--black));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  .process-card__title {
+    font-size: 26px;
+    font-weight: 700;
+    letter-spacing: -.02em;
+    color: var(--black);
+  }
+
+  .process-card__text {
+    font-size: 18px;
+    color: var(--muted);
+    letter-spacing: .01em;
+    line-height: 1.5em;
+  }
+
+  /* ─── TEAM ─────────────────────────────────────────────────── */
+  .team-scroll {
+    display: flex;
+    gap: 28px;
+    overflow-x: auto;
+    padding-bottom: 16px;
+    scrollbar-width: none;
+    scroll-snap-type: x mandatory;
+  }
+
+  .team-scroll::-webkit-scrollbar { display: none; }
+
+  .team-card {
+    flex: 0 0 calc(33.33% - 20px);
+    min-width: 240px;
+    height: 506px;
+    border-radius: var(--radius-sm);
+    overflow: hidden;
+    position: relative;
+    scroll-snap-align: start;
+  }
+
+  .team-card img {
+    width: 100%; height: 100%;
+    object-fit: cover;
+    object-position: 50% 0%;
+    transition: transform .6s var(--ease);
+  }
+
+  .team-card:hover img { transform: scale(1.04); }
+
+  .team-card__info {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(rgba(0,0,0,0) 55%, rgba(0,0,0,.7) 100%);
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    padding: 20px;
+    gap: 5px;
+  }
+
+  .team-card__name {
+    font-size: 26px;
+    font-weight: 700;
+    color: var(--white);
+    letter-spacing: -.02em;
+  }
+
+  .team-card__role {
+    font-size: 18px;
+    color: var(--gray);
+    letter-spacing: .01em;
+  }
+
+  /* ─── TESTIMONIALS ─────────────────────────────────────────── */
+  .testimonial-slider {
+    position: relative;
+    border-radius: var(--radius-lg);
+    overflow: hidden;
+  }
+
+  .testimonial-slides { display: flex; transition: transform .6s var(--ease); }
+
+  .testimonial-slide {
+    flex: 0 0 100%;
+    position: relative;
+    height: 450px;
+    border-radius: var(--radius-lg);
+    overflow: hidden;
+  }
+
+  .testimonial-slide img {
+    width: 100%; height: 100%;
+    object-fit: cover;
+  }
+
+  .testimonial-slide__overlay {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(270deg, rgba(0,0,0,0) 0%, rgba(0,0,0,.1) 7%, rgba(0,0,0,.2) 15%, rgba(0,0,0,.3) 21%, rgba(0,0,0,.4) 33%, rgba(0,0,0,.5) 48%, rgba(0,0,0,.6) 69%, rgba(0,0,0,.7) 100%);
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding: 40px;
+    max-width: 45%;
+  }
+
+  .testimonial-slide__quote {
+    font-size: 26px;
+    font-weight: 700;
+    color: var(--white);
+    letter-spacing: -.02em;
+    line-height: 1.2em;
+    margin-top: auto;
+    margin-bottom: 32px;
+  }
+
+  .testimonial-slide__customer {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+  }
+
+  .testimonial-slide__avatar {
+    width: 50px; height: 50px;
+    border-radius: 50%;
+    object-fit: cover;
+    box-shadow: rgba(0,0,0,.1) 0px 1px 10px 1px;
+    flex-shrink: 0;
+  }
+
+  .testimonial-slide__name {
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--white);
+    letter-spacing: .01em;
+  }
+
+  .testimonial-slide__car {
+    font-size: 14px;
+    color: var(--white);
+    letter-spacing: .01em;
+    line-height: 1.2em;
+  }
+
+  /* Slider controls */
+  .slider-controls {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    margin-top: 20px;
+    padding: 14px 21px;
+    background: rgba(255,255,255,.65);
+    border-radius: 20px;
+    width: fit-content;
+    margin-inline: auto;
+  }
+
+  .slider-dot {
+    height: 5px;
+    border-radius: 0;
+    border: none;
+    padding: 0;
+    cursor: pointer;
+    background: rgba(0,0,0,.5);
+    width: 17px;
+    transition: width .3s, background .3s;
+  }
+
+  .slider-dot.active {
+    width: 30px;
+    background: var(--black);
+  }
+
+  /* ─── BLOG ─────────────────────────────────────────────────── */
+  .blog-grid {
+    display: flex;
+    gap: 20px;
+    height: 540px;
+  }
+
+  .blog-card--big {
+    flex: 1.5;
+    border-radius: var(--radius-sm);
+    overflow: hidden;
+    position: relative;
+    cursor: pointer;
+    display: block;
+    height: 100%;
+  }
+
+  .blog-card--big img {
+    width: 100%; height: 100%;
+    object-fit: cover;
+    transition: transform .6s var(--ease);
+  }
+
+  .blog-card--big:hover img { transform: scale(1.03); }
+
+  .blog-card--big .overlay {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(rgba(0,0,0,0) 0%, rgba(0,0,0,.2) 7%, rgba(0,0,0,.3) 15%, rgba(0,0,0,.4) 21%, rgba(0,0,0,.5) 33%, rgba(0,0,0,.6) 48%, rgba(0,0,0,.7) 69%, rgba(0,0,0,.8) 100%);
+    padding: 24px;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    gap: 8px;
+  }
+
+  .blog-card--big .overlay p { font-size: 14px; color: var(--gray); letter-spacing:.01em; }
+  .blog-card--big .overlay h3 { font-size: 26px; font-weight: 700; color: var(--white); letter-spacing: -.02em; line-height: 1.2em; }
+
+  .blog-smalls {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+  }
+
+  .blog-card--small {
+    flex: 1;
+    border-radius: var(--radius-sm);
+    overflow: hidden;
+    display: flex;
+    cursor: pointer;
+    gap: 16px;
+    align-items: stretch;
+    background: var(--white);
+    box-shadow: var(--shadow);
+    transition: transform .3s var(--ease);
+  }
+
+  .blog-card--small:hover { transform: translateY(-2px); }
+
+  .blog-card--small img {
+    width: 130px;
+    object-fit: cover;
+    flex-shrink: 0;
+    transition: transform .6s var(--ease);
+    border-radius: var(--radius-sm) 0 0 var(--radius-sm);
+  }
+
+  .blog-card--small:hover img { transform: scale(1.04); }
+
+  .blog-card--small__text {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 4px;
+    padding: 16px 16px 16px 0;
+  }
+
+  .blog-card--small__text p { font-size: 14px; color: var(--muted); letter-spacing:.01em; }
+  .blog-card--small__text h3 { font-size: 21px; font-weight: 700; letter-spacing: -.02em; line-height: 1.2em; color: var(--black); text-transform: capitalize; }
+
+  /* ─── CTA SECTION ──────────────────────────────────────────── */
+  .cta-section {
+    position: relative;
+    width: 100%;
+    height: 100vh;
+    min-height: 700px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+  }
+
+  .cta-section__video {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+  }
+
+  .cta-section__video video {
+    width: 100%; height: 100%;
+    object-fit: cover;
+  }
+
+  .cta-section__video::before,
+  .cta-section__video::after {
+    content: '';
+    position: absolute;
+    left: 0; right: 0;
+    height: 30%;
+    z-index: 1;
+  }
+
+  .cta-section__video::before { top: 0; background: linear-gradient(var(--offwhite), transparent); }
+  .cta-section__video::after  { bottom: 0; background: linear-gradient(transparent, var(--offwhite)); }
+
+  .cta-box {
+    position: relative;
+    z-index: 2;
+    display: flex;
+    gap: 52px;
+    align-items: flex-start;
+    background: rgba(255,255,255,0.85);
+    backdrop-filter: blur(3px);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow);
+    padding: 68px;
+    max-width: var(--max-w);
+    width: calc(100% - 40px);
+  }
+
+  .cta-box__left {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 32px;
+  }
+
+  .cta-box__left h2 {
+    font-size: clamp(28px, 4vw, 55px);
+    font-weight: 700;
+    letter-spacing: -.04em;
+    line-height: 1.2em;
+    text-transform: capitalize;
+    text-align: left;
+    color: var(--black);
+  }
+
+  .cta-box__left p {
+    font-size: 20px;
+    color: var(--muted);
+    letter-spacing: .01em;
+    line-height: 1.5em;
+    max-width: 503px;
+    text-align: left;
+  }
+
+  .cta-box__right {
+    display: flex;
+    flex-direction: column;
+    gap: 40px;
+  }
+
+  .contact-details {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    border-radius: var(--radius-sm);
+  }
+
+  .contact-item h5 {
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--muted);
+    letter-spacing: .01em;
+    margin-bottom: 2px;
+  }
+
+  .contact-item h3 {
+    font-size: 21px;
+    font-weight: 700;
+    letter-spacing: -.02em;
+  }
+
+  .contact-item h3 a { color: var(--black); transition: color .1s; }
+  .contact-item h3 a:hover { color: rgba(0,0,0,.65); }
+
+  /* ─── FOOTER ───────────────────────────────────────────────── */
+  footer {
+    background: var(--offwhite);
+    padding: 120px 20px 0;
+  }
+
+  .footer__inner {
+    max-width: var(--max-w);
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    gap: 52px;
+  }
+
+  .footer__top {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 44px;
+  }
+
+  .footer__newsletter { width: 414px; display: flex; flex-direction: column; gap: 16px; }
+  .footer__newsletter h3 { font-size: 26px; font-weight: 700; letter-spacing: -.02em; color: var(--black); }
+  .footer__newsletter p  { font-size: 18px; color: var(--muted); letter-spacing: .01em; line-height: 1.5em; }
+
+  .newsletter-form { display: flex; gap: 12px; align-items: flex-start; }
+
+  .footer__nav { display: flex; gap: 30px; }
+
+  .footer__col h5 {
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--black);
+    letter-spacing: .01em;
+    margin-bottom: 16px;
+  }
+
+  .footer__col ul { display: flex; flex-direction: column; gap: 0; }
+
+  .footer__col a {
+    display: block;
+    padding: 5px 0;
+    font-size: 18px;
+    color: var(--muted);
+    letter-spacing: .01em;
+    position: relative;
+    width: fit-content;
+    overflow: hidden;
+    transition: color .2s;
+  }
+
+  .footer__col a:hover { color: var(--black); }
+
+  .footer__bottom {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 20px 0;
+    border-top: 1px solid var(--gray);
+  }
+
+  .footer__copy { font-size: 18px; color: var(--muted); letter-spacing: .01em; }
+  .footer__copy a { font-weight: 700; color: inherit; }
+
+  .footer__socials { display: flex; gap: 8px; align-items: center; }
+
+  .social-icon {
+    width: 32px; height: 32px;
+    display: flex; align-items: center; justify-content: center;
+    border-radius: 50%;
+    color: rgba(0,0,0,.65);
+    transition: color .2s, transform .2s;
+  }
+
+  .social-icon:hover { color: var(--black); transform: translateY(-2px); }
+  .social-icon svg { width: 24px; height: 24px; }
+
+  /* Footer wordmark */
+  .footer__wordmark {
+    height: 200px;
+    display: flex;
+    align-items: flex-start;
+    justify-content: center;
+    overflow: hidden;
+    position: relative;
+  }
+
+  .footer__wordmark span {
+    font-size: clamp(100px, 20vw, 260px);
+    font-weight: 700;
+    letter-spacing: -.04em;
+    line-height: .8em;
+    background: linear-gradient(to bottom, var(--gray), var(--white));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    white-space: nowrap;
+  }
+
+  /* ─── ANIMATIONS ───────────────────────────────────────────── */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(24px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  .fade-up { opacity: 0; animation: fadeUp .8s var(--ease) forwards; }
+  .fade-up--1 { animation-delay: .1s; }
+  .fade-up--2 { animation-delay: .25s; }
+  .fade-up--3 { animation-delay: .4s; }
+  .fade-up--4 { animation-delay: .55s; }
+
+  /* Reveal on scroll */
+  .reveal {
+    opacity: 0;
+    transform: translateY(32px);
+    transition: opacity .7s var(--ease), transform .7s var(--ease);
+  }
+
+  .reveal.visible {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  /* ─── RESPONSIVE ───────────────────────────────────────────── */
+  @media (max-width: 1199px) {
+    .section__title { font-size: 45px; }
+    .bento { height: auto; flex-direction: column; }
+    .bento__left { height: 350px; }
+    .bento__row { height: 250px; }
+    .cta-box { padding: 48px; gap: 44px; flex-direction: column; }
+    .blog-grid { flex-direction: column; height: auto; }
+    .blog-card--big { height: 400px; }
+    .blog-smalls { flex-direction: row; }
+    .footer__top { flex-direction: column; gap: 36px; }
+    .footer__newsletter { width: 100%; }
+  }
+
+  @media (max-width: 809px) {
+    .navbar__links, .navbar__cta { display: none; }
+    .navbar__hamburger { display: flex; }
+
+    .section { padding: 60px 20px 30px; }
+    .section--invert { padding: 30px 20px 60px; }
+    .section__title { font-size: 35px; }
+    .section__sub { font-size: 18px; }
+
+    .hero__title { font-size: 40px; }
+    .hero__sub { font-size: 18px; }
+
+    .vehicles-grid { grid-template-columns: 1fr; }
+    .vehicle-card { height: 380px; }
+
+    .bento__row { flex-direction: column; }
+    .bento__left { height: 300px; }
+    .bento-card { min-height: 220px; }
+
+    .lead-form { flex-direction: column; width: 100%; max-width: 360px; }
+    .process-cards { flex-direction: column; gap: 20px; }
+
+    .team-card { flex: 0 0 85%; }
+
+    .testimonial-slide__overlay { max-width: 90%; padding: 24px; }
+    .testimonial-slide__quote { font-size: 20px; }
+
+    .blog-grid { height: auto; }
+    .blog-card--big { height: 340px; }
+    .blog-smalls { flex-direction: column; }
+    .blog-card--small { height: 110px; }
+    .blog-card--small img { width: 100px; }
+
+    .cta-box { padding: 24px; }
+    .cta-box__left h2 { font-size: 28px; }
+
+    .footer__top { flex-direction: column; }
+    .footer__newsletter { width: 100%; }
+    .footer__nav { flex-wrap: wrap; gap: 20px; }
+    .footer__bottom { flex-direction: column; gap: 16px; align-items: flex-start; }
+    .footer__wordmark span { font-size: 80px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ══════════ NAVBAR ══════════ -->
+<nav class="navbar">
+  <div class="navbar__inner">
+    <!-- Logo as SVG text for no external dependency -->
+    <a href="#" class="navbar__logo">
+      <svg viewBox="0 0 200 30" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <text y="24" font-family="Manrope, sans-serif" font-weight="800" font-size="22" letter-spacing="-1" fill="#0b0d10">RoyalCar</text>
+      </svg>
+    </a>
+
+    <div class="navbar__links">
+      <a href="#inventory" class="navbar__link">Inventory</a>
+      <a href="#services" class="navbar__link">Services</a>
+      <a href="#blog" class="navbar__link">Blog</a>
+    </div>
+
+    <a href="#contact" class="navbar__cta btn btn--dark">Schedule a Visit</a>
+
+    <button class="navbar__hamburger" id="hamburger" aria-label="Open menu">
+      <span></span><span></span><span></span>
+    </button>
+  </div>
+</nav>
+
+<!-- Mobile nav -->
+<div class="mobile-nav" id="mobile-nav">
+  <button class="mobile-nav__close" id="mobile-close" aria-label="Close menu">✕</button>
+  <a href="#inventory" class="mobile-nav__link">Inventory</a>
+  <a href="#services" class="mobile-nav__link">Services</a>
+  <a href="#blog" class="mobile-nav__link">Blog</a>
+  <a href="#contact" class="mobile-nav__link">Contact</a>
+</div>
+
+<!-- ══════════ HERO ══════════ -->
+<header class="hero">
+  <div class="hero__bg">
+    <img
+      src="carlog1.png"
+      alt="Luxury sports cars side by side"
+      loading="eager"
+    >
+  </div>
+
+  <div class="hero__content">
+    <h1 class="hero__title fade-up fade-up--1">
+      <span>Premium cars in Dubai.</span>
+      Chosen to impress.
+    </h1>
+    <p class="hero__sub fade-up fade-up--2">Dubai, UAE — real luxury you can actually drive.</p>
+    <a href="#inventory" class="btn btn--dark fade-up fade-up--3">Explore Vehicles</a>
+  </div>
+
+  <!-- Brand ticker -->
+  <div class="ticker" aria-hidden="true">
+    <div class="ticker__track">
+      <!-- Duplicated for infinite loop effect -->
+      <div class="ticker__item">
+        <svg width="30" height="30" viewBox="0 0 50 40" fill="none"><text y="30" font-family="Manrope" font-weight="800" font-size="18" fill="#0b0d10"></text></svg>
+        Porsche
+      </div>
+      <div class="ticker__item">
+        <svg width="30" height="30" viewBox="0 0 50 40" fill="none"><text y="30" font-family="Manrope" font-weight="800" font-size="18" fill="#0b0d10"></text></svg>
+        BMW
+      </div>
+      <div class="ticker__item">
+        <svg width="30" height="30" viewBox="0 0 50 40" fill="none"><text y="30" font-family="Manrope" font-weight="800" font-size="18" fill="#0b0d10"></text></svg>
+        Ferrari
+      </div>
+      <div class="ticker__item">
+        <svg width="30" height="30" viewBox="0 0 50 40" fill="none"><text y="30" font-family="Manrope" font-weight="800" font-size="18" fill="#0b0d10"></text></svg>
+        McLaren
+      </div>
+      <div class="ticker__item">
+        <svg width="30" height="30" viewBox="0 0 50 40" fill="none"><text y="30" font-family="Manrope" font-weight="800" font-size="18" fill="#0b0d10"></text></svg>
+        Lambo
+      </div>
+      <div class="ticker__item">
+        <svg width="30" height="30" viewBox="0 0 50 40" fill="none"><text y="30" font-family="Manrope" font-weight="800" font-size="18" fill="#0b0d10"></text></svg>
+        Bentley
+      </div>
+      <div class="ticker__item">
+        <svg width="30" height="30" viewBox="0 0 50 40" fill="none"><text y="30" font-family="Manrope" font-weight="800" font-size="18" fill="#0b0d10"></text></svg>
+        Rolls-R
+      </div>
+      <div class="ticker__item">
+        <svg width="30" height="30" viewBox="0 0 50 40" fill="none"><text y="30" font-family="Manrope" font-weight="800" font-size="18" fill="#0b0d10"></text></svg>
+        Bugatti
+      </div>
+      <!-- Duplicate set -->
+        <div class="ticker__item">
+        <svg width="30" height="30" viewBox="0 0 50 40" fill="none"><text y="30" font-family="Manrope" font-weight="800" font-size="18" fill="#0b0d10"></text></svg>
+        Porsche
+      </div>
+      <div class="ticker__item">
+        <svg width="30" height="30" viewBox="0 0 50 40" fill="none"><text y="30" font-family="Manrope" font-weight="800" font-size="18" fill="#0b0d10"></text></svg>
+        BMW
+      </div>
+      <div class="ticker__item">
+        <svg width="30" height="30" viewBox="0 0 50 40" fill="none"><text y="30" font-family="Manrope" font-weight="800" font-size="18" fill="#0b0d10"></text></svg>
+        Ferrari
+      </div>
+      <div class="ticker__item">
+        <svg width="30" height="30" viewBox="0 0 50 40" fill="none"><text y="30" font-family="Manrope" font-weight="800" font-size="18" fill="#0b0d10"></text></svg>
+        McLaren
+      </div>
+      <div class="ticker__item">
+        <svg width="30" height="30" viewBox="0 0 50 40" fill="none"><text y="30" font-family="Manrope" font-weight="800" font-size="18" fill="#0b0d10"></text></svg>
+        Lambo
+      </div>
+      <div class="ticker__item">
+        <svg width="30" height="30" viewBox="0 0 50 40" fill="none"><text y="30" font-family="Manrope" font-weight="800" font-size="18" fill="#0b0d10"></text></svg>
+        Bentley
+      </div>
+      <div class="ticker__item">
+        <svg width="30" height="30" viewBox="0 0 50 40" fill="none"><text y="30" font-family="Manrope" font-weight="800" font-size="18" fill="#0b0d10"></text></svg>
+        Rolls-R
+      </div>
+      <div class="ticker__item">
+        <svg width="30" height="30" viewBox="0 0 50 40" fill="none"><text y="30" font-family="Manrope" font-weight="800" font-size="18" fill="#0b0d10"></text></svg>
+        Bugatti
+      </div>
+    </div>
+  </div>
+</header>
+
+<!-- ══════════ INVENTORY ══════════ -->
+<section class="section" id="inventory">
+  <div class="section__inner">
+    <div class="section__head reveal">
+      <h2 class="section__title">Explore Our Latest Vehicles</h2>
+      <p class="section__sub">Selected for performance, condition, and uncompromising quality.</p>
+    </div>
+
+    <div class="vehicles-grid reveal">
+      <a href="#inventory" class="vehicle-card">
+        <img
+          src="https://framerusercontent.com/images/x6pLb5Z2xOIVzEVYOLCzPpNWd6I.jpg"
+          alt="Porsche Cayenne GTS"
+          loading="lazy"
+        >
+        <div class="vehicle-card__overlay">
+          <p class="vehicle-card__price">$139,999</p>
+          <h3 class="vehicle-card__name">Porsche Cayenne GTS</h3>
+        </div>
+      </a>
+
+      <a href="#inventory" class="vehicle-card">
+        <img
+          src="https://framerusercontent.com/images/amnXkFCx6VRrwrYN1NaUE8IgvTM.jpg"
+          alt="McLaren 570S"
+          loading="lazy"
+        >
+        <div class="vehicle-card__overlay">
+          <p class="vehicle-card__price">$159,999</p>
+          <h3 class="vehicle-card__name">McLaren 570S</h3>
+        </div>
+      </a>
+
+      <a href="#inventory" class="vehicle-card">
+        <img
+          src="https://framerusercontent.com/images/mWdS8L28Aygjt4HVSSD7Quyglg.jpg"
+          alt="Ferrari SF90 Stradale"
+          loading="lazy"
+        >
+        <div class="vehicle-card__overlay">
+          <p class="vehicle-card__price">$489,999</p>
+          <h3 class="vehicle-card__name">Ferrari SF90 Stradale</h3>
+        </div>
+      </a>
+
+      <a href="#inventory" class="vehicle-card">
+        <img
+          src="https://framerusercontent.com/images/xzCj4benPHccH7JQyDF1zHrhTU4.jpg"
+          alt="Mercedes G 63 AMG"
+          loading="lazy"
+        >
+        <div class="vehicle-card__overlay">
+          <p class="vehicle-card__price">$189,999</p>
+          <h3 class="vehicle-card__name">Mercedes G 63 AMG</h3>
+        </div>
+      </a>
+    </div>
+
+    <div style="text-align:center;" class="reveal">
+      <a href="#inventory" class="btn btn--dark">Explore Vehicles</a>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════ SERVICES ══════════ -->
+<section class="section section--invert" id="services">
+  <div class="section__inner">
+    <div class="section__head reveal">
+      <h2 class="section__title">More Than a Dealership</h2>
+      <p class="section__sub">From detailing and technical checks to financing, everything is handled to our standard.</p>
+    </div>
+
+    <div class="bento reveal">
+      <div class="bento__left">
+        <img
+          src="https://framerusercontent.com/images/qQt9RTxMwKsMMLTGQS9TCtnH4o.jpg"
+          alt="Full Technical Inspection"
+          loading="lazy"
+        >
+        <div class="bento__left__label">
+          <h3>Full Technical Inspection</h3>
+          <p>In-house technicians inspect every vehicle, flawless on delivery.</p>
+        </div>
+      </div>
+
+      <div class="bento__right">
+        <div class="bento__row">
+          <div class="bento-card">
+            <img src="https://framerusercontent.com/images/kwuSdnGTuPfzZeG5mObe5itcPs.jpeg" alt="Warranty Support" loading="lazy">
+            <div class="bento-card__label"><h3>Warranty Support</h3></div>
+          </div>
+          <div class="bento-card">
+            <img src="https://framerusercontent.com/images/F3dbXLwp5DSl3Qx3Qc6usb2o.jpg" alt="Verified History" loading="lazy">
+            <div class="bento-card__label"><h3>Verified History</h3></div>
+          </div>
+        </div>
+        <div class="bento__row">
+          <div class="bento-card">
+            <img src="https://framerusercontent.com/images/LvPkuElpLcsKvXdkxCv1tpIqQ.jpg" alt="Financing & Leasing" loading="lazy">
+            <div class="bento-card__label"><h3>Financing &amp; Leasing</h3></div>
+          </div>
+          <div class="bento-card">
+            <img src="https://framerusercontent.com/images/pMui7eQVFmvnm79un7PA8wmQ7A.jpg" alt="Professional Detailing" loading="lazy">
+            <div class="bento-card__label"><h3>Professional Detailing</h3></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════ SELL YOUR CAR ══════════ -->
+<div class="sell-section reveal">
+  <div class="sell-section__bg">
+    <img
+      src="https://framerusercontent.com/images/aFFG8Njo5mlNAUrKFZzmeFjGE.png"
+      alt="Luxury cars"
+      loading="lazy"
+    >
+  </div>
+  <div class="sell-section__inner">
+    <div class="sell-section__head">
+      <h2 class="section__title">Thinking About Selling Your Car?</h2>
+      <p class="section__sub" style="text-align:center;">Share your vehicle details and receive a fair offer with ease.</p>
+      <form class="lead-form" onsubmit="return false;">
+        <div class="lead-form__input-wrap">
+          <input type="tel" class="lead-form__input" placeholder="Your Phone Number" required>
+        </div>
+        <button type="submit" class="btn btn--dark">Request a Call</button>
+      </form>
+    </div>
+
+    <div class="process-cards">
+      <div class="process-card">
+        <div class="process-card__num">01</div>
+        <h3 class="process-card__title">Share Vehicle Info</h3>
+        <p class="process-card__text">Share your vehicle and a few key details.</p>
+      </div>
+      <div class="process-card">
+        <div class="process-card__num">02</div>
+        <h3 class="process-card__title">Receive Our Offer</h3>
+        <p class="process-card__text">We review your car and send a fair offer.</p>
+      </div>
+      <div class="process-card">
+        <div class="process-card__num">03</div>
+        <h3 class="process-card__title">Complete Your Trade</h3>
+        <p class="process-card__text">Trade in your car and move on with ease.</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════ TEAM ══════════ -->
+<section class="section" id="team">
+  <div class="section__inner">
+    <div class="section__head reveal">
+      <h2 class="section__title">Your RoyalCar Team</h2>
+      <p class="section__sub">From first inquiry to handover, we're here to make it simple.</p>
+    </div>
+
+    <div class="team-scroll reveal">
+      <div class="team-card">
+        <img src="" alt="Sophia Carter" loading="lazy">
+        <div class="team-card__info">
+          <p class="team-card__name">Sophia Carter</p>
+          <p class="team-card__role">Co-Founder</p>
+        </div>
+      </div>
+      <div class="team-card">
+        <img src="" alt="Michael Reed" loading="lazy">
+        <div class="team-card__info">
+          <p class="team-card__name">Michael Reed</p>
+          <p class="team-card__role">Founder</p>
+        </div>
+      </div>
+      <div class="team-card">
+        <img src="" alt="Olivia Nguyen" loading="lazy">
+        <div class="team-card__info">
+          <p class="team-card__name">Olivia Nguyen</p>
+          <p class="team-card__role">Client Advisor</p>
+        </div>
+      </div>
+      <div class="team-card">
+        <img src="" alt="Emma Brooks" loading="lazy">
+        <div class="team-card__info">
+          <p class="team-card__name">Emma Brooks</p>
+          <p class="team-card__role">Luxury Sales Advisor</p>
+        </div>
+      </div>
+      <div class="team-card">
+        <img src="" alt="Daniel Foster" loading="lazy">
+        <div class="team-card__info">
+          <p class="team-card__name">Daniel Foster</p>
+          <p class="team-card__role">Head of Operations</p>
+        </div>
+      </div>
+      <div class="team-card">
+        <img src="" alt="Noah Bennett" loading="lazy">
+        <div class="team-card__info">
+          <p class="team-card__name">Noah Bennett</p>
+          <p class="team-card__role">Vehicle Handover Specialist</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════ TESTIMONIALS ══════════ -->
+<section class="section section--invert" id="testimonials">
+  <div class="section__inner">
+    <div class="section__head reveal">
+      <h2 class="section__title">Customer Stories</h2>
+      <p class="section__sub">Trusted by drivers who value quality, clarity, and performance.</p>
+    </div>
+
+    <div class="testimonial-slider reveal">
+      <div class="testimonial-slides" id="testimonial-slides">
+        <!-- Slide 1 -->
+        <div class="testimonial-slide">
+          <img src="https://framerusercontent.com/images/mmdDNpqTjKtaviuiMKYrpZDQ8I.jpg" alt="James Carter testimonial" loading="lazy">
+          <div class="testimonial-slide__overlay">
+            <p class="testimonial-slide__quote">Communication was clear, the inspection report matched the car, and the handover was genuinely smooth.</p>
+            <div class="testimonial-slide__customer">
+              <img class="testimonial-slide__avatar" src="https://framerusercontent.com/images/0OVdlgdLR1eDJIA7gseHGI5rXA.jpg" alt="James Carter">
+              <div>
+                <p class="testimonial-slide__name">James Carter</p>
+                <p class="testimonial-slide__car">Bought a Porsche 911 GT3 RS</p>
+              </div>
+            </div>
+          </div>
+        </div>
+        <!-- Slide 2 -->
+        <div class="testimonial-slide">
+          <img src="https://framerusercontent.com/images/XDFLf6rF2O8VjlIiozaaTRQJT1c.jpg" alt="Lea Neumann testimonial" loading="lazy">
+          <div class="testimonial-slide__overlay">
+            <p class="testimonial-slide__quote">I bought a car with 11,000 km and it honestly felt like a new one, spotless and exactly as described.</p>
+            <div class="testimonial-slide__customer">
+              <img class="testimonial-slide__avatar" src="https://framerusercontent.com/images/UT8l7pcKAEyv5RPtHJeOlke9JQ.jpg" alt="Lea Neumann">
+              <div>
+                <p class="testimonial-slide__name">Lea Neumann</p>
+                <p class="testimonial-slide__car">Bought a Ferrari 812 Competizione</p>
+              </div>
+            </div>
+          </div>
+        </div>
+        <!-- Slide 3 -->
+        <div class="testimonial-slide">
+          <img src="https://framerusercontent.com/images/ZYXB40eX3Wf6HQe9XpB8rC8C6U.jpg" alt="Lukas Weber testimonial" loading="lazy">
+          <div class="testimonial-slide__overlay">
+            <p class="testimonial-slide__quote">The detailing was on point and the team took time to walk me through everything during handover.</p>
+            <div class="testimonial-slide__customer">
+              <img class="testimonial-slide__avatar" src="https://framerusercontent.com/images/iReVq8srwrMWoW7Af922ysC78Q.jpg" alt="Lukas Weber">
+              <div>
+                <p class="testimonial-slide__name">Lukas Weber</p>
+                <p class="testimonial-slide__car">Bought a McLaren 765LT</p>
+              </div>
+            </div>
+          </div>
+        </div>
+        <!-- Slide 4 -->
+        <div class="testimonial-slide">
+          <img src="https://framerusercontent.com/images/dbiBw7wlwuhvm0SivdW8QQOgo.jpg" alt="Daniel Brooks testimonial" loading="lazy">
+          <div class="testimonial-slide__overlay">
+            <p class="testimonial-slide__quote">No pressure, no surprises. Everything was transparent from the first call to the final paperwork.</p>
+            <div class="testimonial-slide__customer">
+              <img class="testimonial-slide__avatar" src="https://framerusercontent.com/images/nFkFk0GPBizaYMInDzMByXI5unM.jpg" alt="Daniel Brooks">
+              <div>
+                <p class="testimonial-slide__name">Daniel Brooks</p>
+                <p class="testimonial-slide__car">Bought a Nissan GT-R</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Dots -->
+    <div class="slider-controls" role="tablist" aria-label="Testimonial navigation">
+      <button class="slider-dot active" data-slide="0" role="tab" aria-selected="true" aria-label="Slide 1"></button>
+      <button class="slider-dot" data-slide="1" role="tab" aria-selected="false" aria-label="Slide 2"></button>
+      <button class="slider-dot" data-slide="2" role="tab" aria-selected="false" aria-label="Slide 3"></button>
+      <button class="slider-dot" data-slide="3" role="tab" aria-selected="false" aria-label="Slide 4"></button>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════ BLOG ══════════ -->
+<section class="section section--invert" id="blog">
+  <div class="section__inner">
+    <div class="reveal" style="display:flex;flex-direction:column;gap:12px;">
+      <h2 class="section__title" style="text-align:left;">Expert Insights for Every Driver</h2>
+      <p class="section__sub" style="text-align:left;">A collection of helpful articles covering premium car trends, ownership tips, and smart buying advice.</p>
+    </div>
+
+    <div class="blog-grid reveal">
+      <a class="blog-card--big" href="#blog">
+        <img src="https://framerusercontent.com/images/u3lKuvasxRgcIYaEw8ZyV4IoEM.jpg" alt="Luxury car market trends" loading="lazy">
+        <div class="overlay">
+          <p>Feb 22, 2026</p>
+          <h3>Luxury Car Market Trends Every Buyer Should Understand</h3>
+        </div>
+      </a>
+
+      <div class="blog-smalls">
+        <a class="blog-card--small" href="#blog">
+          <img src="https://framerusercontent.com/images/DAmrmj8otmPqwOvsURwxPwhoaoc.jpg" alt="Top mistakes when buying pre-owned" loading="lazy">
+          <div class="blog-card--small__text">
+            <p>Feb 18, 2026</p>
+            <h3>Top Mistakes to Avoid When Buying Pre-Owned</h3>
+          </div>
+        </a>
+        <a class="blog-card--small" href="#blog">
+          <img src="https://framerusercontent.com/images/RZ7hnmQRywctNJcIyzo7GgNZAo.jpg" alt="How to choose a premium vehicle" loading="lazy">
+          <div class="blog-card--small__text">
+            <p>Feb 1, 2026</p>
+            <h3>How to Choose the Right Premium Vehicle</h3>
+          </div>
+        </a>
+        <a class="blog-card--small" href="#blog">
+          <img src="https://framerusercontent.com/images/bE4engovFYLEBEnRXpi8SrNLHeY.jpg" alt="What makes a luxury car hold value" loading="lazy">
+          <div class="blog-card--small__text">
+            <p>Jan 28, 2026</p>
+            <h3>What Makes a Luxury Car Hold Its Value</h3>
+          </div>
+        </a>
+      </div>
+    </div>
+
+    <div style="text-align:center;" class="reveal">
+      <a href="#blog" class="btn btn--dark">View all Articles</a>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════ CTA SECTION ══════════ -->
+<section class="cta-section" id="contact">
+  <div class="cta-section__video">
+    <video
+      src="https://framerusercontent.com/assets/dJt0SzphwPg0P4KUCHTaI9ymrg.mp4"
+      autoplay muted loop playsinline
+      aria-hidden="true"
+    ></video>
+  </div>
+
+  <div class="cta-box reveal">
+    <div class="cta-box__left">
+      <div>
+        <h2>Let's Find Your Next Vehicle</h2>
+        <p style="margin-top:12px;">Tell us what you need and we'll match you with the right vehicle.</p>
+      </div>
+      <a href="#contact" class="btn btn--dark">Schedule a Visit</a>
+    </div>
+
+    <div class="cta-box__right">
+      <div class="contact-details">
+        <div class="contact-item">
+          <h5>Phone</h5>
+          <h3><a href="tel:+15552389147">1 (555) 238-9147</a></h3>
+        </div>
+        <div class="contact-item">
+          <h5>Email</h5>
+          <h3><a href="mailto:info@royalcar.framer">Info@royalcar.framer</a></h3>
+        </div>
+        <div class="contact-item">
+          <h5>Address</h5>
+          <h3><a href="https://www.google.com/maps/search/Dubai+Marina+Dubai" target="_blank" rel="noopener">Dubai Marina, UAE</a></h3>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════ FOOTER ══════════ -->
+<footer>
+  <div class="footer__inner">
+    <div class="footer__top">
+      <!-- Newsletter -->
+      <div class="footer__newsletter">
+        <h3>Exclusive updates</h3>
+        <p>Be the first to see new vehicles and limited opportunities.</p>
+        <form class="newsletter-form" onsubmit="return false;">
+          <div class="lead-form__input-wrap" style="flex:1;">
+            <input type="email" class="lead-form__input" placeholder="Your Email" required>
+          </div>
+          <button type="submit" class="btn btn--dark">Subscribe</button>
+        </form>
+      </div>
+
+      <!-- Navigation cols -->
+      <nav class="footer__nav" aria-label="Footer navigation">
+        <div class="footer__col">
+          <h5>Explore</h5>
+          <ul>
+            <li><a href="#">Home</a></li>
+            <li><a href="#inventory">Inventory</a></li>
+            <li><a href="#blog">Blog</a></li>
+          </ul>
+        </div>
+        <div class="footer__col">
+          <h5>Company</h5>
+          <ul>
+            <li><a href="#testimonials">Testimonials</a></li>
+            <li><a href="#services">Services</a></li>
+            <li><a href="#contact">Contact</a></li>
+          </ul>
+        </div>
+        <div class="footer__col">
+          <h5>Legal</h5>
+          <ul>
+            <li><a href="#">Terms &amp; Conditions</a></li>
+            <li><a href="#">Privacy Policy</a></li>
+            <li><a href="#">404</a></li>
+          </ul>
+        </div>
+      </nav>
+    </div>
+
+    <!-- Bottom bar -->
+    <div class="footer__bottom">
+      <p class="footer__copy">Copyright © RoyalCar — <a href="#">Luxury Dealership</a></p>
+      <div class="footer__socials">
+        <!-- Facebook -->
+        <a href="https://facebook.com" class="social-icon" target="_blank" rel="noopener" aria-label="Facebook">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="9"/>
+            <path d="M15.75 8.25h-1.5a2.25 2.25 0 00-2.25 2.25v12.75"/>
+            <path d="M9 13.5h6"/>
+          </svg>
+        </a>
+        <!-- Instagram -->
+        <a href="https://instagram.com" class="social-icon" target="_blank" rel="noopener" aria-label="Instagram">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="3" width="18" height="18" rx="4.5"/>
+            <circle cx="12" cy="12" r="3.75"/>
+            <circle cx="15.75" cy="6" r="1.125" fill="currentColor" stroke="none"/>
+          </svg>
+        </a>
+        <!-- YouTube -->
+        <a href="https://youtube.com" class="social-icon" target="_blank" rel="noopener" aria-label="YouTube">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="2.25" y="4.5" width="19.5" height="15" rx="3"/>
+            <path d="M10.5 9l4.5 3-4.5 3z"/>
+          </svg>
+        </a>
+        <!-- TikTok -->
+        <a href="https://tiktok.com" class="social-icon" target="_blank" rel="noopener" aria-label="TikTok">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M15.75 2.25h-3.75v12.375a2.625 2.625 0 01-2.625 2.625 2.625 2.625 0 01-2.625-2.625 2.625 2.625 0 012.625-2.625v-3.75a6.375 6.375 0 00-6.375 6.375 6.375 6.375 0 006.375 6.375 6.375 6.375 0 006.375-6.375V7.313a8.25 8.25 0 004.5 1.312V5.25a5.25 5.25 0 01-4.5-3z"/>
+          </svg>
+        </a>
+        <!-- LinkedIn -->
+        <a href="https://linkedin.com" class="social-icon" target="_blank" rel="noopener" aria-label="LinkedIn">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="3" width="18" height="18" rx=".75"/>
+            <path d="M11.25 10.5v6M8.25 10.5v6"/>
+            <path d="M11.25 13.125a2.625 2.625 0 015.25 0V16.5"/>
+            <circle cx="8.25" cy="7.875" r="1.125" fill="currentColor" stroke="none"/>
+          </svg>
+        </a>
+        <!-- X / Twitter -->
+        <a href="https://x.com" class="social-icon" target="_blank" rel="noopener" aria-label="X (Twitter)">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M4.5 3.75h4.5L19.5 20.25h-4.5zM4.5 20.25l6.176-6.794M13.324 3.75L7.148 10.544"/>
+          </svg>
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Big wordmark -->
+  <div class="footer__wordmark">
+    <span>RoyalCar</span>
+  </div>
+</footer>
+
+<!-- ══════════ JAVASCRIPT ══════════ -->
+<script>
+  // ── Mobile menu ──────────────────────────────────────────────
+  const hamburger  = document.getElementById('hamburger');
+  const mobileNav  = document.getElementById('mobile-nav');
+  const mobileClose = document.getElementById('mobile-close');
+
+  hamburger.addEventListener('click', () => {
+    mobileNav.classList.toggle('open');
+    document.body.style.overflow = mobileNav.classList.contains('open') ? 'hidden' : '';
+  });
+
+  mobileClose.addEventListener('click', () => {
+    mobileNav.classList.remove('open');
+    document.body.style.overflow = '';
+  });
+
+  document.querySelectorAll('.mobile-nav a').forEach(link => {
+    link.addEventListener('click', () => {
+      mobileNav.classList.remove('open');
+      document.body.style.overflow = '';
+    });
+  });
+
+  // ── Testimonial slider ────────────────────────────────────────
+  const slides   = document.getElementById('testimonial-slides');
+  const dots     = document.querySelectorAll('.slider-dot');
+  let current    = 0;
+  let autoTimer;
+
+  function goTo(index) {
+    current = index;
+    slides.style.transform = `translateX(-${current * 100}%)`;
+    dots.forEach((d, i) => {
+      d.classList.toggle('active', i === current);
+      d.setAttribute('aria-selected', i === current);
+    });
+  }
+
+  dots.forEach(dot => {
+    dot.addEventListener('click', () => {
+      clearInterval(autoTimer);
+      goTo(Number(dot.dataset.slide));
+      startAuto();
+    });
+  });
+
+  function startAuto() {
+    autoTimer = setInterval(() => {
+      goTo((current + 1) % dots.length);
+    }, 5000);
+  }
+
+  startAuto();
+
+  // Touch/swipe for testimonials
+  let touchStartX = 0;
+  slides.addEventListener('touchstart', e => { touchStartX = e.touches[0].clientX; }, { passive: true });
+  slides.addEventListener('touchend', e => {
+    const diff = touchStartX - e.changedTouches[0].clientX;
+    if (Math.abs(diff) > 50) {
+      clearInterval(autoTimer);
+      goTo(diff > 0 ? Math.min(current + 1, dots.length - 1) : Math.max(current - 1, 0));
+      startAuto();
+    }
+  });
+
+  // ── Scroll reveal ─────────────────────────────────────────────
+  const revealEls = document.querySelectorAll('.reveal');
+
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        entry.target.classList.add('visible');
+        observer.unobserve(entry.target);
+      }
+    });
+  }, { threshold: 0.12 });
+
+  revealEls.forEach(el => observer.observe(el));
+
+  // ── Sticky nav color on scroll ────────────────────────────────
+  const navbar = document.querySelector('.navbar');
+  window.addEventListener('scroll', () => {
+    navbar.style.background = window.scrollY > 80
+      ? 'rgba(255,255,255,0.97)'
+      : 'rgba(255,255,255,0.85)';
+  });
+</script>
+</body>
+</html>

@@ -1,0 +1,1457 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>StreamLink · Admin</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<script src="https://unpkg.com/peerjs@1.5.2/dist/peerjs.min.js"></script>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#05050e;--s1:#0a0a18;--s2:#0f0f1e;--s3:#151528;
+  --border:#ffffff0a;--border2:#ffffff14;--border3:#ffffff22;
+  --accent:#7c3aed;--accent2:#a78bfa;--accent-dim:#7c3aed14;
+  --red:#ef4444;--red-dim:#ef444414;
+  --green:#10b981;--green-dim:#10b98114;
+  --yellow:#f59e0b;--yellow-dim:#f59e0b14;
+  --cyan:#06b6d4;--cyan-dim:#06b6d414;
+  --orange:#f97316;--orange-dim:#f9731614;
+  --text:#eeeef8;--text2:#8888aa;--text3:#44445a;
+  --radius:12px;--radius-sm:8px;--radius-xs:5px;
+}
+html,body{height:100%;overflow:hidden}
+body{background:var(--bg);color:var(--text);font-family:'Syne',sans-serif;
+  display:flex;flex-direction:column;position:relative;}
+body::before{content:'';position:fixed;inset:0;
+  background:
+    radial-gradient(ellipse 70% 50% at 10% 0%,#7c3aed0a 0%,transparent 60%),
+    radial-gradient(ellipse 50% 40% at 90% 100%,#06b6d408 0%,transparent 60%),
+    radial-gradient(ellipse 40% 30% at 50% 50%,#7c3aed04 0%,transparent 70%);
+  pointer-events:none;z-index:0;}
+
+/* ── TOPBAR ── */
+.topbar{display:flex;align-items:center;justify-content:space-between;padding:0 20px;height:52px;
+  background:rgba(5,5,14,.95);border-bottom:1px solid var(--border2);
+  backdrop-filter:blur(20px);position:relative;z-index:100;flex-shrink:0;}
+.brand{display:flex;align-items:center;gap:10px;font-size:.78rem;font-weight:800;letter-spacing:.18em;text-transform:uppercase;}
+.brand-dot{width:8px;height:8px;border-radius:50%;background:var(--accent2);
+  box-shadow:0 0 10px var(--accent),0 0 20px #7c3aed60;}
+.brand-name{color:var(--text2)}.brand-tag{color:var(--accent2);margin-left:2px}
+.topbar-center{display:flex;align-items:center;gap:6px}
+.topbar-right{display:flex;align-items:center;gap:8px}
+.badge{font-family:'JetBrains Mono',monospace;font-size:.6rem;font-weight:600;padding:3px 10px;
+  border-radius:999px;border:1px solid transparent;letter-spacing:.06em;transition:all .3s;}
+.badge-idle{color:var(--text3);border-color:var(--border2)}
+.badge-scan{color:var(--yellow);border-color:#f59e0b30;background:var(--yellow-dim);animation:pulse 2s infinite}
+.badge-live{color:var(--green);border-color:#10b98130;background:var(--green-dim)}
+.badge-err{color:var(--red);border-color:#ef444430;background:var(--red-dim)}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.5}}
+.top-stat{font-family:'JetBrains Mono',monospace;font-size:.62rem;color:var(--text3);
+  display:flex;align-items:center;gap:6px;padding:0 10px;border-left:1px solid var(--border2);}
+.top-stat-val{color:var(--text);font-weight:600}
+.top-stat-val.green{color:var(--green)}.top-stat-val.yellow{color:var(--yellow)}.top-stat-val.red{color:var(--red)}
+
+/* ── LAYOUT ── */
+.workspace{flex:1;display:flex;overflow:hidden;position:relative;z-index:1;min-height:0;}
+
+/* ── LEFT PANEL ── */
+.left-panel{width:240px;flex-shrink:0;background:var(--s1);border-right:1px solid var(--border);
+  display:flex;flex-direction:column;overflow:hidden;}
+.panel-header{padding:12px 16px;border-bottom:1px solid var(--border);flex-shrink:0;}
+.panel-title{font-family:'JetBrains Mono',monospace;font-size:.58rem;letter-spacing:.14em;
+  text-transform:uppercase;color:var(--text3);margin-bottom:2px;}
+.panel-sub{font-size:.72rem;font-weight:700;color:var(--text2)}
+.cam-list{flex:1;overflow-y:auto;padding:8px;}
+.cam-item{border:1px solid var(--border2);border-radius:var(--radius-sm);margin-bottom:6px;
+  cursor:pointer;transition:all .2s;overflow:hidden;background:var(--s2);}
+.cam-item:hover{border-color:var(--border3);background:var(--s3)}
+.cam-item.active{border-color:var(--accent);background:var(--accent-dim)}
+.cam-item-header{display:flex;align-items:center;gap:8px;padding:9px 10px;border-bottom:1px solid var(--border)}
+.cam-dot{width:7px;height:7px;border-radius:50%;flex-shrink:0;transition:background .3s;}
+.cam-dot.live{background:var(--green);box-shadow:0 0 6px var(--green);animation:pulse .8s infinite}
+.cam-dot.connecting{background:var(--yellow);animation:pulse 1s infinite}
+.cam-dot.error{background:var(--red)}.cam-dot.offline{background:var(--text3)}
+.cam-name{font-family:'JetBrains Mono',monospace;font-size:.7rem;font-weight:600;color:var(--text);
+  flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.cam-thumb{width:100%;aspect-ratio:16/9;background:#000;position:relative;overflow:hidden;}
+.cam-thumb video{width:100%;height:100%;object-fit:cover;}
+.cam-thumb-overlay{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
+  background:rgba(0,0,0,.6);font-family:'JetBrains Mono',monospace;font-size:.6rem;color:var(--text3);}
+.cam-item-footer{display:flex;gap:6px;padding:7px 10px;align-items:center;}
+.cam-footer-stat{font-family:'JetBrains Mono',monospace;font-size:.55rem;color:var(--text3);
+  display:flex;align-items:center;gap:3px;}
+.cam-footer-stat span{color:var(--text2)}
+.cam-badge-live{font-family:'JetBrains Mono',monospace;font-size:.52rem;padding:2px 6px;
+  border-radius:3px;background:var(--green);color:#fff;font-weight:700;margin-left:auto;letter-spacing:.05em;}
+.scan-section{padding:10px 8px;border-top:1px solid var(--border);flex-shrink:0;}
+.scan-input-wrap{display:flex;gap:6px;margin-bottom:8px}
+.scan-input{flex:1;background:var(--s2);border:1px solid var(--border2);border-radius:var(--radius-xs);
+  padding:7px 10px;color:var(--text);font-family:'JetBrains Mono',monospace;font-size:.75rem;
+  font-weight:600;letter-spacing:.12em;text-align:center;outline:none;transition:border-color .15s;}
+.scan-input::placeholder{color:var(--text3);letter-spacing:.04em;font-size:.65rem;font-weight:400}
+.scan-input:focus{border-color:var(--accent);box-shadow:0 0 0 2px #7c3aed18}
+.btn-add{background:var(--accent);color:#fff;border:none;border-radius:var(--radius-xs);
+  padding:7px 12px;font-family:'Syne',sans-serif;font-size:.7rem;font-weight:700;cursor:pointer;
+  transition:all .15s;white-space:nowrap;}
+.btn-add:hover{background:var(--accent2);transform:translateY(-1px)}
+.scan-auto-btn{width:100%;background:var(--s2);border:1px solid var(--border2);color:var(--text2);
+  border-radius:var(--radius-xs);padding:7px;font-family:'JetBrains Mono',monospace;font-size:.62rem;
+  cursor:pointer;transition:all .15s;letter-spacing:.04em;display:flex;align-items:center;justify-content:center;gap:6px;}
+.scan-auto-btn:hover{background:var(--s3);color:var(--text)}
+.scan-auto-btn.scanning{border-color:#f59e0b50;color:var(--yellow);animation:pulse 1.5s infinite}
+.scan-dot{width:6px;height:6px;border-radius:50%;background:currentColor;}
+.scan-progress{height:2px;background:var(--s2);position:relative;overflow:hidden;margin-top:6px;border-radius:999px;}
+.scan-progress-bar{height:100%;background:linear-gradient(90deg,var(--accent),var(--cyan));border-radius:999px;transition:width .4s;width:0%;}
+.scan-stats{font-family:'JetBrains Mono',monospace;font-size:.52rem;color:var(--text3);margin-top:4px;text-align:center;}
+
+/* ── MAIN ── */
+.main-content{flex:1;display:flex;flex-direction:column;overflow:hidden;min-width:0;}
+.view-toolbar{height:42px;background:var(--s1);border-bottom:1px solid var(--border);
+  display:flex;align-items:center;padding:0 14px;gap:8px;flex-shrink:0;}
+.view-btn{background:none;border:1px solid transparent;border-radius:var(--radius-xs);
+  padding:5px 10px;color:var(--text3);font-family:'JetBrains Mono',monospace;font-size:.6rem;
+  cursor:pointer;transition:all .15s;display:flex;align-items:center;gap:5px;letter-spacing:.04em;}
+.view-btn:hover{color:var(--text2);border-color:var(--border2)}
+.view-btn.active{color:var(--accent2);border-color:#7c3aed40;background:var(--accent-dim)}
+.view-btn svg{width:14px;height:14px}
+.toolbar-sep{width:1px;height:20px;background:var(--border2);margin:0 4px;}
+.toolbar-label{font-family:'JetBrains Mono',monospace;font-size:.58rem;color:var(--text3);margin-left:auto;}
+.toolbar-val{color:var(--text2);font-weight:600}
+.grid-area{flex:1;overflow:auto;padding:10px;}
+.cam-grid{display:grid;gap:8px;width:100%;height:100%;}
+.cam-grid.layout-1{grid-template-columns:1fr;grid-template-rows:1fr;}
+.cam-grid.layout-2{grid-template-columns:1fr 1fr;grid-template-rows:1fr;}
+.cam-grid.layout-4{grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;}
+.cam-grid.layout-6{grid-template-columns:1fr 1fr 1fr;grid-template-rows:1fr 1fr;}
+.cam-grid.layout-9{grid-template-columns:1fr 1fr 1fr;grid-template-rows:1fr 1fr 1fr;}
+.cam-grid.layout-auto{grid-template-columns:repeat(auto-fill,minmax(320px,1fr));grid-auto-rows:180px;}
+.cam-cell{position:relative;background:#000;border-radius:var(--radius-sm);overflow:hidden;
+  border:1px solid var(--border2);transition:border-color .2s;cursor:pointer;}
+.cam-cell:hover{border-color:var(--border3)}
+.cam-cell.selected{border-color:var(--accent);box-shadow:0 0 0 2px #7c3aed30;}
+.cam-cell video{width:100%;height:100%;object-fit:contain;display:block;}
+.cam-cell-overlay{position:absolute;inset:0;background:rgba(5,5,14,.8);display:flex;
+  flex-direction:column;align-items:center;justify-content:center;gap:10px;}
+.mini-spinner{width:28px;height:28px;border:2px solid var(--border2);border-top-color:var(--accent2);
+  border-radius:50%;animation:spin .7s linear infinite;}
+@keyframes spin{to{transform:rotate(360deg)}}
+.mini-spinner-txt{font-family:'JetBrains Mono',monospace;font-size:.62rem;color:var(--text3)}
+.cam-cell-empty{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;
+  font-family:'JetBrains Mono',monospace;font-size:.65rem;color:var(--text3);
+  background:var(--s1);border:1px dashed var(--border2);border-radius:var(--radius-sm);}
+.cell-hud-top{position:absolute;top:0;left:0;right:0;padding:8px;display:flex;align-items:flex-start;justify-content:space-between;z-index:5;
+  background:linear-gradient(to bottom,rgba(0,0,0,.7) 0%,transparent 100%);}
+.cell-hud-bot{position:absolute;bottom:0;left:0;right:0;padding:8px;display:flex;align-items:flex-end;justify-content:space-between;z-index:5;
+  background:linear-gradient(to top,rgba(0,0,0,.75) 0%,transparent 100%);}
+.cell-live-badge{font-family:'JetBrains Mono',monospace;font-size:.55rem;font-weight:700;
+  padding:2px 7px;border-radius:3px;background:var(--red);color:#fff;letter-spacing:.06em;
+  box-shadow:0 0 12px #ef444450;}
+.cell-cam-name{font-family:'JetBrains Mono',monospace;font-size:.65rem;font-weight:600;
+  color:#fff;text-shadow:0 1px 4px rgba(0,0,0,.8);}
+.cell-stats-row{display:flex;gap:6px;align-items:center;flex-wrap:wrap;}
+.cell-stat{font-family:'JetBrains Mono',monospace;font-size:.55rem;color:rgba(255,255,255,.6);
+  background:rgba(0,0,0,.5);padding:2px 6px;border-radius:3px;}
+.cell-gps-badge{font-family:'JetBrains Mono',monospace;font-size:.52rem;color:var(--green);
+  background:rgba(0,0,0,.6);padding:2px 7px;border-radius:3px;max-width:200px;
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.cell-actions{display:flex;gap:4px;}
+.cell-action-btn{background:rgba(0,0,0,.6);border:1px solid rgba(255,255,255,.12);color:rgba(255,255,255,.7);
+  border-radius:4px;width:26px;height:26px;display:flex;align-items:center;justify-content:center;
+  cursor:pointer;transition:all .15s;flex-shrink:0;}
+.cell-action-btn:hover{background:rgba(255,255,255,.15);color:#fff}
+.cell-action-btn svg{width:12px;height:12px}
+.empty-state{display:flex;flex-direction:column;align-items:center;justify-content:center;
+  height:100%;gap:16px;text-align:center;}
+.empty-state-icon{width:64px;height:64px;border-radius:50%;background:var(--s2);border:1px solid var(--border2);
+  display:flex;align-items:center;justify-content:center;opacity:.5;}
+.empty-state h3{font-size:1rem;font-weight:700;color:var(--text2)}
+.empty-state p{font-size:.78rem;color:var(--text3);max-width:260px;line-height:1.6}
+
+/* ── RIGHT PANEL ── */
+.right-panel{width:280px;flex-shrink:0;background:var(--s1);border-left:1px solid var(--border);
+  display:flex;flex-direction:column;overflow-y:auto;overflow-x:hidden;}
+.section{padding:12px 14px;border-bottom:1px solid var(--border)}
+.section-title{font-family:'JetBrains Mono',monospace;font-size:.58rem;letter-spacing:.14em;
+  text-transform:uppercase;color:var(--text3);margin-bottom:10px;}
+.detail-header{display:flex;align-items:center;gap:8px;margin-bottom:10px;}
+.detail-dot{width:8px;height:8px;border-radius:50%;background:var(--green);
+  box-shadow:0 0 6px var(--green);animation:pulse .8s infinite;flex-shrink:0;}
+.detail-name{font-size:.9rem;font-weight:800;color:var(--text)}
+.detail-id{font-family:'JetBrains Mono',monospace;font-size:.6rem;color:var(--text3)}
+.info-grid{display:grid;grid-template-columns:1fr 1fr;gap:5px}
+.info-card{background:var(--s2);border:1px solid var(--border);border-radius:var(--radius-xs);padding:8px;}
+.info-card-label{font-family:'JetBrains Mono',monospace;font-size:.5rem;color:var(--text3);
+  letter-spacing:.08em;text-transform:uppercase;margin-bottom:3px;}
+.info-card-val{font-family:'JetBrains Mono',monospace;font-size:.82rem;font-weight:600;color:var(--text);line-height:1.2}
+.info-card-val.g{color:var(--green)}.info-card-val.y{color:var(--yellow)}.info-card-val.r{color:var(--red)}
+
+/* ── REMOTE CONTROLS ── */
+.ctrl-row-3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:5px;margin-bottom:6px;}
+.ctrl-row-2{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:6px;}
+.ctrl-btn{background:var(--s2);border:1px solid var(--border);color:var(--text2);border-radius:var(--radius-xs);
+  padding:8px 6px;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  gap:4px;cursor:pointer;transition:all .2s;font-family:'Syne',sans-serif;font-size:.62rem;font-weight:600;}
+.ctrl-btn svg{width:15px;height:15px}
+.ctrl-btn:hover{background:var(--s3);color:var(--text)}
+.ctrl-btn.act{border-color:var(--accent);color:var(--accent2);background:var(--accent-dim)}
+.ctrl-btn.act-yellow{border-color:var(--yellow);color:var(--yellow);background:var(--yellow-dim)}
+.ctrl-btn.act-green{border-color:var(--green);color:var(--green);background:var(--green-dim)}
+.ctrl-btn.act-red{border-color:var(--red);color:var(--red);background:var(--red-dim)}
+.ctrl-btn.act-cyan{border-color:var(--cyan);color:var(--cyan);background:var(--cyan-dim)}
+.ctrl-btn:disabled{opacity:.3;cursor:not-allowed}
+.ctrl-btn-full{background:var(--s2);border:1px solid var(--border);color:var(--text2);
+  border-radius:var(--radius-xs);padding:8px 12px;display:flex;align-items:center;gap:8px;
+  cursor:pointer;transition:all .2s;font-family:'Syne',sans-serif;font-size:.7rem;font-weight:600;
+  width:100%;margin-bottom:6px;}
+.ctrl-btn-full svg{width:14px;height:14px;flex-shrink:0}
+.ctrl-btn-full:hover{background:var(--s3);color:var(--text)}
+.ctrl-btn-full.rec-active{border-color:var(--red);color:var(--red);background:var(--red-dim);animation:pulse 1s infinite}
+.ctrl-btn-full:disabled{opacity:.3;cursor:not-allowed}
+.ctrl-btn.cmd-ok{animation:cmdok .6s ease-out}
+@keyframes cmdok{0%{background:rgba(16,185,129,.4)}100%{background:var(--s2)}}
+.ctrl-btn.cmd-err{animation:cmderr .6s ease-out}
+@keyframes cmderr{0%{background:rgba(239,68,68,.4)}100%{background:var(--s2)}}
+.slider-mini{flex:1;height:2px;background:var(--s3);border-radius:999px;outline:none;-webkit-appearance:none;cursor:pointer;}
+.slider-mini::-webkit-slider-thumb{-webkit-appearance:none;width:12px;height:12px;background:var(--accent2);border-radius:50%;cursor:pointer;}
+
+/* GPS */
+.gps-card{background:var(--s2);border:1px solid rgba(16,185,129,.2);border-radius:var(--radius-xs);
+  padding:10px;font-family:'JetBrains Mono',monospace;font-size:.62rem;color:var(--text2);line-height:2;}
+.gps-row{display:flex;justify-content:space-between;gap:6px;}
+.gps-val{color:var(--green);}
+.gps-no-data{font-family:'JetBrains Mono',monospace;font-size:.65rem;color:var(--text3);text-align:center;padding:10px 0;}
+.gps-map-btn{display:flex;align-items:center;justify-content:center;gap:6px;
+  margin-top:8px;padding:6px;border:1px solid #10b98130;border-radius:var(--radius-xs);
+  color:var(--green);font-family:'JetBrains Mono',monospace;font-size:.6rem;
+  cursor:pointer;transition:background .15s;background:none;width:100%;}
+.gps-map-btn:hover{background:var(--green-dim)}
+
+/* Sensores */
+.sensor-card{background:var(--s2);border:1px solid var(--border2);border-radius:var(--radius-xs);
+  padding:10px;font-family:'JetBrains Mono',monospace;font-size:.6rem;color:var(--text2);line-height:2.1;}
+.sensor-row{display:flex;justify-content:space-between;gap:6px;}
+.sensor-val{color:var(--cyan);}
+.sensor-no-data{font-family:'JetBrains Mono',monospace;font-size:.65rem;color:var(--text3);text-align:center;padding:10px 0;}
+
+/* Device info */
+.device-card{background:var(--s2);border:1px solid var(--border2);border-radius:var(--radius-xs);
+  padding:10px;font-family:'JetBrains Mono',monospace;font-size:.6rem;color:var(--text2);line-height:2.1;}
+.di-row{display:flex;justify-content:space-between;gap:6px;}
+.di-val{color:var(--text);text-align:right;max-width:140px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.di-val.g{color:var(--green)}.di-val.y{color:var(--yellow)}.di-val.r{color:var(--red)}
+.di-wait{font-family:'JetBrains Mono',monospace;font-size:.65rem;color:var(--text3);text-align:center;padding:10px 0;}
+.no-selection{font-family:'JetBrains Mono',monospace;font-size:.65rem;color:var(--text3);text-align:center;padding:20px 0;}
+
+::-webkit-scrollbar{width:3px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:var(--border2);border-radius:2px}
+
+/* Snapshot preview */
+.snap-preview{width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:var(--radius-xs);
+  border:1px solid var(--border2);display:none;margin-bottom:6px;}
+
+/* Toast */
+.toast{position:fixed;bottom:20px;right:20px;z-index:999;background:var(--s2);border:1px solid var(--border2);
+  border-radius:var(--radius-sm);padding:10px 16px;font-family:'JetBrains Mono',monospace;font-size:.7rem;
+  color:var(--text);box-shadow:0 4px 24px rgba(0,0,0,.5);transform:translateY(10px);opacity:0;
+  transition:all .25s;pointer-events:none;max-width:300px;}
+.toast.show{transform:translateY(0);opacity:1}
+.toast.success{border-left:3px solid var(--green);color:var(--green)}
+.toast.error{border-left:3px solid var(--red);color:var(--red)}
+.toast.info{border-left:3px solid var(--accent2);color:var(--accent2)}
+.toast.warn{border-left:3px solid var(--yellow);color:var(--yellow)}
+</style>
+</head>
+<body>
+
+<!-- TOPBAR -->
+<div class="topbar">
+  <div class="brand">
+    <div class="brand-dot"></div>
+    <span class="brand-name">StreamLink</span>
+    <span class="brand-tag">ADMIN</span>
+  </div>
+  <div class="topbar-center">
+    <div class="top-stat">CÁMARAS <span class="top-stat-val green" id="ts-total">0</span></div>
+    <div class="top-stat">EN VIVO <span class="top-stat-val green" id="ts-live">0</span></div>
+    <div class="top-stat">LATENCIA <span class="top-stat-val" id="ts-lat">—</span></div>
+  </div>
+  <div class="topbar-right">
+    <div class="badge badge-idle" id="statusBadge">OFFLINE</div>
+  </div>
+</div>
+
+<div class="workspace">
+
+  <!-- LEFT: Camera list + add -->
+  <div class="left-panel">
+    <div class="panel-header">
+      <div class="panel-title">Cámaras detectadas</div>
+      <div class="panel-sub" id="camCountLabel">Sin cámaras activas</div>
+    </div>
+    <div class="cam-list" id="camList">
+      <div style="font-family:'JetBrains Mono',monospace;font-size:.62rem;color:var(--text3);text-align:center;padding:20px 8px;">
+        Añadí un código de cámara o usá el escáner automático.
+      </div>
+    </div>
+    <div class="scan-section">
+      <div class="scan-input-wrap">
+        <input type="text" id="manualCode" class="scan-input" maxlength="5" placeholder="CÓDIGO" inputmode="numeric" autocomplete="off">
+        <button class="btn-add" id="addCamBtn">+</button>
+      </div>
+      <button class="scan-auto-btn" id="scanBtn">
+        <div class="scan-dot"></div>
+        <span id="scanBtnLabel">Escanear rango (00000–99999)</span>
+      </button>
+      <div class="scan-progress"><div class="scan-progress-bar" id="scanProgressBar"></div></div>
+      <div class="scan-stats" id="scanStats"></div>
+    </div>
+  </div>
+
+  <!-- CENTER: Grid view -->
+  <div class="main-content">
+    <div class="view-toolbar">
+      <button class="view-btn active" id="vb-1" onclick="setLayout(1)">
+        <svg viewBox="0 0 16 16" fill="currentColor"><rect x="1" y="1" width="14" height="14" rx="1"/></svg>1
+      </button>
+      <button class="view-btn" id="vb-2" onclick="setLayout(2)">
+        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="1" y="1" width="6" height="14" rx="1"/><rect x="9" y="1" width="6" height="14" rx="1"/></svg>2
+      </button>
+      <button class="view-btn" id="vb-4" onclick="setLayout(4)">
+        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="1" y="1" width="6" height="6" rx="1"/><rect x="9" y="1" width="6" height="6" rx="1"/><rect x="1" y="9" width="6" height="6" rx="1"/><rect x="9" y="9" width="6" height="6" rx="1"/></svg>4
+      </button>
+      <button class="view-btn" id="vb-9" onclick="setLayout(9)">
+        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.2"><rect x="1" y="1" width="4" height="4" rx=".5"/><rect x="6" y="1" width="4" height="4" rx=".5"/><rect x="11" y="1" width="4" height="4" rx=".5"/><rect x="1" y="6" width="4" height="4" rx=".5"/><rect x="6" y="6" width="4" height="4" rx=".5"/><rect x="11" y="6" width="4" height="4" rx=".5"/><rect x="1" y="11" width="4" height="4" rx=".5"/><rect x="6" y="11" width="4" height="4" rx=".5"/><rect x="11" y="11" width="4" height="4" rx=".5"/></svg>9
+      </button>
+      <button class="view-btn" id="vb-auto" onclick="setLayout('auto')">
+        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="1" y="1" width="6" height="6" rx="1"/><rect x="9" y="1" width="6" height="6" rx="1"/><rect x="1" y="9" width="6" height="6" rx="1"/><path d="M9 12h6M12 9v6"/></svg>Auto
+      </button>
+      <div class="toolbar-sep"></div>
+      <button class="view-btn" id="vb-fullscreen" onclick="toggleAllFullscreen()">
+        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M1 5V2h3M12 2h3v3M1 11v3h3M12 14h3v-3"/></svg>FS
+      </button>
+      <div class="toolbar-label">Layout: <span class="toolbar-val" id="layoutLabel">1×1</span></div>
+    </div>
+    <div class="grid-area" id="gridArea">
+      <div class="empty-state" id="emptyState">
+        <div class="empty-state-icon">
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="var(--accent2)" stroke-width="1.5">
+            <path d="M15 10l4.553-2.069A1 1 0 0121 8.82v6.36a1 1 0 01-1.447.89L15 14M3 8a2 2 0 012-2h10a2 2 0 012 2v8a2 2 0 01-2 2H5a2 2 0 01-2-2V8z"/>
+          </svg>
+        </div>
+        <h3>Sin cámaras conectadas</h3>
+        <p>Añadí un código de cámara o usá el escáner automático para detectar transmisiones activas.</p>
+      </div>
+      <div class="cam-grid layout-1" id="camGrid" style="display:none;"></div>
+    </div>
+  </div>
+
+  <!-- RIGHT: Detail + Remote Controls -->
+  <div class="right-panel" id="rightPanel">
+
+    <!-- Info de cámara seleccionada -->
+    <div class="section" id="detailSection">
+      <div class="section-title">Cámara Seleccionada</div>
+      <div class="no-selection" id="noSelectionMsg">Seleccioná una cámara del panel izquierdo o del grid.</div>
+      <div id="detailContent" style="display:none">
+        <div class="detail-header">
+          <div class="detail-dot"></div>
+          <div>
+            <div class="detail-name" id="detail-name">—</div>
+            <div class="detail-id" id="detail-id">ID: —</div>
+          </div>
+        </div>
+        <div class="info-grid">
+          <div class="info-card"><div class="info-card-label">Latencia</div><div class="info-card-val" id="d-lat">—</div></div>
+          <div class="info-card"><div class="info-card-label">Bitrate</div><div class="info-card-val" id="d-bit">—</div></div>
+          <div class="info-card"><div class="info-card-label">Paquetes</div><div class="info-card-val g" id="d-pkt">—</div></div>
+          <div class="info-card"><div class="info-card-label">Calidad</div><div class="info-card-val g" id="d-q">—</div></div>
+          <div class="info-card"><div class="info-card-label">Resolución</div><div class="info-card-val" id="d-res">—</div></div>
+          <div class="info-card"><div class="info-card-label">Uptime</div><div class="info-card-val" id="d-time">—</div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- CONTROLES REMOTOS -->
+    <div class="section" id="controlsSection">
+      <div class="section-title">Controles Remotos</div>
+      <div id="controlsContent"><div class="no-selection">Sin cámara activa</div></div>
+      <div id="controlsActive" style="display:none">
+
+        <!-- Fila 1: Voltear · Flash · GPS -->
+        <div class="ctrl-row-3">
+          <button class="ctrl-btn" id="ctrl-remote-flip">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M7 16V4m0 0L3 8m4-4l4 4"/><path d="M17 8v12m0 0l4-4m-4 4l-4-4"/>
+            </svg>Voltear
+          </button>
+          <button class="ctrl-btn" id="ctrl-remote-torch">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/>
+            </svg>Flash
+          </button>
+          <button class="ctrl-btn" id="ctrl-remote-gps">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0118 0z"/><circle cx="12" cy="10" r="3"/>
+            </svg>GPS
+          </button>
+        </div>
+
+        <!-- Fila 2: Captura · PiP · Pantalla -->
+        <div class="ctrl-row-3">
+          <button class="ctrl-btn" id="ctrl-snap">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M23 19a2 2 0 01-2 2H3a2 2 0 01-2-2V8a2 2 0 012-2h4l2-3h6l2 3h4a2 2 0 012 2z"/>
+              <circle cx="12" cy="13" r="4"/>
+            </svg>Captura
+          </button>
+          <button class="ctrl-btn" id="ctrl-pip">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <rect x="2" y="3" width="20" height="14" rx="2"/>
+              <rect x="12" y="10" width="8" height="6" rx="1" fill="currentColor" opacity=".5"/>
+            </svg>PiP
+          </button>
+          <button class="ctrl-btn" id="ctrl-screen">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <rect x="2" y="3" width="20" height="14" rx="2"/>
+              <path d="M8 21h8M12 17v4"/>
+            </svg>Pantalla
+          </button>
+        </div>
+
+        <!-- Snapshot preview -->
+        <img id="snapPreview" class="snap-preview" alt="Snapshot">
+
+        <!-- Grabación -->
+        <button class="ctrl-btn-full" id="ctrl-rec">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3" fill="currentColor"/>
+          </svg>Iniciar Grabación (en cámara)
+        </button>
+
+        <!-- Volumen local -->
+        <div style="display:flex;align-items:center;gap:8px;margin-bottom:5px">
+          <span style="font-family:'JetBrains Mono',monospace;font-size:.58rem;color:var(--text3);width:28px">VOL</span>
+          <input type="range" class="slider-mini" id="ctrl-vol" min="0" max="1" step="0.05" value="1">
+          <span style="font-family:'JetBrains Mono',monospace;font-size:.58rem;color:var(--accent2);width:32px;text-align:right" id="ctrl-vol-val">100%</span>
+        </div>
+
+        <!-- Zoom remoto -->
+        <div style="display:flex;align-items:center;gap:8px;margin-bottom:5px">
+          <span style="font-family:'JetBrains Mono',monospace;font-size:.58rem;color:var(--text3);width:28px">ZOOM</span>
+          <input type="range" class="slider-mini" id="ctrl-zoom" min="1" max="8" step="0.1" value="1">
+          <span style="font-family:'JetBrains Mono',monospace;font-size:.58rem;color:var(--accent2);width:32px;text-align:right" id="ctrl-zoom-val">1×</span>
+        </div>
+
+        <!-- Brillo remoto -->
+        <div style="display:flex;align-items:center;gap:8px;margin-bottom:8px">
+          <span style="font-family:'JetBrains Mono',monospace;font-size:.58rem;color:var(--text3);width:28px">LUZ</span>
+          <input type="range" class="slider-mini" id="ctrl-bri" min="0.5" max="2" step="0.05" value="1">
+          <span style="font-family:'JetBrains Mono',monospace;font-size:.58rem;color:var(--accent2);width:32px;text-align:right" id="ctrl-bri-val">1×</span>
+        </div>
+
+        <!-- Desconectar -->
+        <button class="ctrl-btn-full" id="ctrl-disconnect"
+          style="border-color:#ef444430;color:var(--red);background:var(--red-dim);">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M18.36 6.64a9 9 0 11-12.73 0M12 2v10"/>
+          </svg>Desconectar Cámara
+        </button>
+      </div>
+    </div>
+
+    <!-- GPS -->
+    <div class="section">
+      <div class="section-title">GPS de la Cámara</div>
+      <div class="gps-no-data" id="gpsNoData">Sin datos GPS</div>
+      <div class="gps-card" id="gpsCard" style="display:none">
+        <div class="gps-row"><span>Latitud</span><span class="gps-val" id="g-lat">—</span></div>
+        <div class="gps-row"><span>Longitud</span><span class="gps-val" id="g-lng">—</span></div>
+        <div class="gps-row"><span>Precisión</span><span class="gps-val" id="g-acc">—</span></div>
+        <div class="gps-row"><span>Altitud</span><span class="gps-val" id="g-alt">—</span></div>
+        <div class="gps-row"><span>Velocidad</span><span class="gps-val" id="g-spd">—</span></div>
+        <div class="gps-row"><span>Rumbo</span><span class="gps-val" id="g-head">—</span></div>
+      </div>
+      <button class="gps-map-btn" id="gpsMapBtn" style="display:none">
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0118 0z"/><circle cx="12" cy="10" r="3"/>
+        </svg>Ver en Google Maps
+      </button>
+    </div>
+
+    <!-- Sensores de movimiento -->
+    <div class="section">
+      <div class="section-title">Sensores de Movimiento</div>
+      <div class="sensor-no-data" id="sensorNoData">Sin datos de sensores</div>
+      <div class="sensor-card" id="sensorCard" style="display:none">
+        <div class="sensor-row"><span>Alfa (Z)</span><span class="sensor-val" id="s-alpha">—</span></div>
+        <div class="sensor-row"><span>Beta (X)</span><span class="sensor-val" id="s-beta">—</span></div>
+        <div class="sensor-row"><span>Gamma (Y)</span><span class="sensor-val" id="s-gamma">—</span></div>
+      </div>
+    </div>
+
+    <!-- Device Info -->
+    <div class="section">
+      <div class="section-title">Info del Dispositivo</div>
+      <div class="di-wait" id="diWait">Sin dispositivo seleccionado</div>
+      <div class="device-card" id="diCard" style="display:none">
+        <div class="di-row"><span>Plataforma</span><span class="di-val" id="di-platform">—</span></div>
+        <div class="di-row"><span>Navegador</span><span class="di-val" id="di-browser">—</span></div>
+        <div class="di-row"><span>SO</span><span class="di-val" id="di-os">—</span></div>
+        <div class="di-row"><span>Pantalla</span><span class="di-val" id="di-screen">—</span></div>
+        <div class="di-row"><span>Memoria</span><span class="di-val" id="di-mem">—</span></div>
+        <div class="di-row"><span>CPU</span><span class="di-val" id="di-cpu">—</span></div>
+        <div class="di-row"><span>Conexión</span><span class="di-val" id="di-conn">—</span></div>
+        <div class="di-row"><span>Idioma</span><span class="di-val" id="di-lang">—</span></div>
+        <div class="di-row"><span>Zona horaria</span><span class="di-val" id="di-tz">—</span></div>
+        <div class="di-row"><span>Touch points</span><span class="di-val" id="di-touch">—</span></div>
+        <div class="di-row"><span>Batería</span><span class="di-val" id="di-battery">—</span></div>
+        <div class="di-row"><span>Online</span><span class="di-val g" id="di-online">—</span></div>
+      </div>
+    </div>
+
+  </div><!-- /right-panel -->
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ════════════════════════════════════════════
+//  STREAMLINK ADMIN v2.0 — Panel completo
+// ════════════════════════════════════════════
+
+let adminPeer   = null;
+let cameras     = {};
+let selectedId  = null;
+let currentLayout = 1;
+let isScanning  = false;
+let scanAbort   = false;
+
+// ── UTILS ──
+function toast(msg, type = 'info', dur = 3000) {
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.className = 'toast show ' + type;
+  clearTimeout(el._t);
+  el._t = setTimeout(() => { el.className = 'toast'; }, dur);
+}
+function fmtTime(sec) {
+  const m = Math.floor(sec / 60).toString().padStart(2, '0');
+  const s = (sec % 60).toString().padStart(2, '0');
+  return `${m}:${s}`;
+}
+function setStatus(text, cls) {
+  const el = document.getElementById('statusBadge');
+  el.textContent = text;
+  el.className = 'badge ' + cls;
+}
+function updateTopStats() {
+  const total = Object.keys(cameras).length;
+  const live  = Object.values(cameras).filter(c => c.status === 'live').length;
+  document.getElementById('ts-total').textContent = total;
+  document.getElementById('ts-live').textContent  = live;
+  document.getElementById('camCountLabel').textContent =
+    total === 0 ? 'Sin cámaras activas' : `${live}/${total} en vivo`;
+  if (total === 0 && !isScanning) setStatus('OFFLINE', 'badge-idle');
+  else if (live > 0)              setStatus(`EN VIVO · ${live}`, 'badge-live');
+  else if (isScanning)            setStatus('ESCANEANDO...', 'badge-scan');
+  else                            setStatus('MONITOREANDO', 'badge-scan');
+}
+
+// ── ENVIAR COMANDO ──
+function sendCamCommand(camId, action, value) {
+  const cam = cameras[camId];
+  if (!cam || !cam.dataConn || cam.dataConn.readyState !== 'open') {
+    toast('Canal de datos no disponible', 'error'); return false;
+  }
+  const msg = { type: 'cmd', action };
+  if (value !== undefined) msg.value = value;
+  try { cam.dataConn.send(JSON.stringify(msg)); return true; }
+  catch (e) { toast('Error al enviar comando', 'error'); return false; }
+}
+
+// ── INIT PEER ──
+function initAdminPeer(cb) {
+  if (adminPeer && !adminPeer.destroyed) {
+    if (adminPeer.open) { if (cb) cb(); return; }
+    adminPeer.on('open', () => { if (cb) cb(); });
+    return;
+  }
+  adminPeer = new Peer({
+    config: {
+      iceServers: [
+        { urls: 'stun:stun.l.google.com:19302' },
+        { urls: 'stun:stun1.l.google.com:19302' },
+        { urls: 'stun:stun2.l.google.com:19302' },
+      ]
+    },
+    debug: 0
+  });
+  adminPeer.on('open', () => {
+    setStatus('LISTO', 'badge-live');
+    if (cb) cb();
+  });
+  adminPeer.on('error', err => {
+    if (err.type === 'peer-unavailable') return;
+    console.warn('PeerJS:', err.type);
+  });
+}
+
+// ── CONECTAR CÁMARA ──
+function connectCamera(camId) {
+  camId = String(camId).trim();
+  if (!camId || camId.length !== 5 || !/^\d+$/.test(camId)) {
+    toast('Código inválido (5 dígitos)', 'error'); return;
+  }
+  if (cameras[camId]) { toast('Cámara ya conectada', 'info'); selectCamera(camId); return; }
+
+  cameras[camId] = {
+    id: camId, name: `Cam ${camId}`, status: 'connecting',
+    call: null, dataConn: null, stream: null,
+    gps: null, deviceInfo: null, sensorData: null,
+    stats: { lat: '—', bit: '—', pkt: '—', q: '—', res: '—', time: '—' },
+    prevBytes: 0, volume: 1, brightness: 1, zoom: 1,
+    torchState: false, gpsActive: false, isRecording: false,
+    viewerStartTime: Date.now(), statsInterval: null, viewTimerInterval: null
+  };
+  renderCamList(); renderGrid(); updateTopStats();
+
+  initAdminPeer(() => {
+    // Data channel
+    const dc = adminPeer.connect(camId, { reliable: true, label: 'data' });
+    dc.on('open', () => {
+      if (!cameras[camId]) return;
+      cameras[camId].dataConn = dc;
+    });
+    dc.on('data', raw => {
+      try {
+        const msg = typeof raw === 'string' ? JSON.parse(raw) : raw;
+        if      (msg.type === 'gps')        handleGps(camId, msg);
+        else if (msg.type === 'deviceInfo') handleDeviceInfo(camId, msg);
+        else if (msg.type === 'cmdAck')     handleCmdAck(camId, msg);
+        else if (msg.type === 'sensor')     handleSensor(camId, msg);
+        else if (msg.type === 'snapshot')   handleSnapshot(camId, msg);
+      } catch (e) {}
+    });
+    dc.on('error', () => {});
+    dc.on('close', () => {});
+
+    // Stream vacío para iniciar la llamada
+    let emptyStream;
+    try {
+      const canvas = document.createElement('canvas');
+      canvas.width = 2; canvas.height = 2;
+      const ac  = new AudioContext();
+      const dst = ac.createMediaStreamDestination();
+      emptyStream = new MediaStream([
+        canvas.captureStream(1).getVideoTracks()[0],
+        dst.stream.getAudioTracks()[0]
+      ]);
+    } catch (e) { emptyStream = new MediaStream(); }
+
+    const call = adminPeer.call(camId, emptyStream);
+    if (!call) { removeCam(camId, null); return; }
+    cameras[camId].call = call;
+
+    const timeout = setTimeout(() => {
+      if (cameras[camId] && cameras[camId].status === 'connecting') removeCam(camId, null);
+    }, 12000);
+
+    call.on('stream', stream => {
+      clearTimeout(timeout);
+      if (!cameras[camId]) return;
+      cameras[camId].stream = stream;
+      cameras[camId].status = 'live';
+      cameras[camId].viewerStartTime = Date.now();
+      attachStream(camId, stream);
+      startCamStats(camId, call);
+      startViewTimer(camId);
+      renderCamList(); renderGrid(); updateTopStats();
+      toast(`✓ Cámara ${camId} conectada`, 'success');
+      if (!selectedId) selectCamera(camId);
+    });
+    call.on('close', () => { clearTimeout(timeout); handleCamClose(camId); });
+    call.on('error', () => { clearTimeout(timeout); handleCamClose(camId); });
+  });
+}
+
+function handleCamClose(camId) {
+  if (!cameras[camId]) return;
+  cameras[camId].status = 'offline';
+  cameras[camId].stream = null;
+  stopCamStats(camId);
+  stopViewTimer(camId);
+  renderCamList(); renderGrid(); updateTopStats();
+  if (selectedId === camId) renderDetailPanel();
+}
+
+function removeCam(camId, msg) {
+  if (!cameras[camId]) return;
+  const cam = cameras[camId];
+  if (cam.call)     try { cam.call.close(); }     catch (e) {}
+  if (cam.dataConn) try { cam.dataConn.close(); } catch (e) {}
+  stopCamStats(camId);
+  stopViewTimer(camId);
+  delete cameras[camId];
+  if (selectedId === camId) selectedId = null;
+  renderCamList(); renderGrid(); updateTopStats(); renderDetailPanel();
+  if (msg) toast(msg, 'error');
+}
+
+// ── MANEJADORES DE MENSAJES ──
+function handleCmdAck(camId, msg) {
+  if (!cameras[camId]) return;
+  const cam = cameras[camId];
+
+  if (msg.error) {
+    toast(`${msg.action}: ${msg.error}`, 'warn');
+    flashBtn('ctrl-remote-' + msg.action, 'cmd-err');
+    return;
+  }
+
+  if (msg.action === 'torch') {
+    cam.torchState = !!msg.value;
+    if (selectedId === camId) updateRemoteControlUI(camId);
+    flashBtn('ctrl-remote-torch', 'cmd-ok');
+  }
+  if (msg.action === 'flip') {
+    flashBtn('ctrl-remote-flip', 'cmd-ok');
+  }
+  if (msg.action === 'gps_start') {
+    cam.gpsActive = !!msg.active;
+    if (selectedId === camId) updateRemoteControlUI(camId);
+  }
+  if (msg.action === 'gps_stop') {
+    cam.gpsActive = false; cam.gps = null;
+    if (selectedId === camId) { updateRemoteControlUI(camId); renderGpsPanel(); }
+  }
+  if (msg.action === 'record_start') {
+    cam.isRecording = true;
+    if (selectedId === camId) updateRemoteControlUI(camId);
+  }
+  if (msg.action === 'record_stop') {
+    cam.isRecording = false;
+    if (selectedId === camId) updateRemoteControlUI(camId);
+  }
+}
+
+function handleGps(camId, d) {
+  if (!cameras[camId]) return;
+  cameras[camId].gps = (d.active === false) ? null : d;
+  updateCellGps(camId);
+  if (selectedId === camId) renderGpsPanel();
+}
+
+function handleDeviceInfo(camId, d) {
+  if (!cameras[camId]) return;
+  cameras[camId].deviceInfo = d;
+  if (selectedId === camId) renderDevicePanel();
+}
+
+function handleSensor(camId, d) {
+  if (!cameras[camId]) return;
+  cameras[camId].sensorData = d;
+  if (selectedId === camId) renderSensorPanel();
+}
+
+function handleSnapshot(camId, msg) {
+  if (!msg.data) return;
+  const img = document.getElementById('snapPreview');
+  if (img) {
+    img.src = msg.data;
+    img.style.display = 'block';
+    // Auto-download
+    const a = document.createElement('a');
+    a.href = msg.data;
+    a.download = `streamlink-snap-${camId}-${Date.now()}.jpg`;
+    a.click();
+    toast(`Snapshot de cámara ${camId} recibido`, 'success');
+  }
+}
+
+function flashBtn(id, cls) {
+  const btn = document.getElementById(id);
+  if (!btn) return;
+  btn.classList.add(cls);
+  setTimeout(() => btn.classList.remove(cls), 700);
+}
+
+// ── ATTACH STREAM ──
+function attachStream(camId, stream) {
+  const gv = document.getElementById(`gvid-${camId}`);
+  if (gv) { gv.srcObject = stream; gv.muted = false; gv.volume = cameras[camId]?.volume ?? 1; gv.play().catch(() => {}); }
+  const tv = document.getElementById(`tvid-${camId}`);
+  if (tv) { tv.srcObject = stream; tv.play().catch(() => {}); }
+}
+
+// ── ESTADÍSTICAS ──
+function startCamStats(camId, call) {
+  stopCamStats(camId);
+  const pc = call?.peerConnection;
+  if (!pc) return;
+  cameras[camId].statsInterval = setInterval(async () => {
+    if (!cameras[camId]) return;
+    try {
+      const reports = await pc.getStats();
+      reports.forEach(r => {
+        if (r.type === 'inbound-rtp' && r.kind === 'video') {
+          const bytes = r.bytesReceived || 0;
+          const diff  = bytes - (cameras[camId]?.prevBytes || 0);
+          if (cameras[camId]) cameras[camId].prevBytes = bytes;
+          const kbps  = Math.round((diff * 8) / 1024);
+          if (cameras[camId]) {
+            cameras[camId].stats.bit = kbps > 0 ? kbps + ' kbps' : '—';
+            const lost  = r.packetsLost || 0;
+            const tot   = (r.packetsReceived || 0) + lost;
+            const lr    = tot > 0 ? ((lost / tot) * 100).toFixed(1) : '0.0';
+            cameras[camId].stats.pkt = lr + '%';
+            if (r.frameWidth) cameras[camId].stats.res = `${r.frameWidth}×${r.frameHeight}`;
+            cameras[camId].stats.q = parseFloat(lr) < 1 && kbps > 200 ? 'Excelente'
+              : parseFloat(lr) < 5 ? 'Buena' : 'Baja';
+          }
+        }
+        if (r.type === 'candidate-pair' && r.state === 'succeeded') {
+          const rtt = r.currentRoundTripTime;
+          if (rtt !== undefined && cameras[camId]) {
+            const ms = Math.round(rtt * 1000);
+            cameras[camId].stats.lat = ms + ' ms';
+            document.getElementById('ts-lat').textContent = ms + ' ms';
+          }
+        }
+      });
+    } catch (e) {}
+    updateCellStats(camId);
+    if (selectedId === camId) updateDetailStats();
+  }, 2000);
+}
+function stopCamStats(camId) {
+  if (cameras[camId]?.statsInterval) { clearInterval(cameras[camId].statsInterval); cameras[camId].statsInterval = null; }
+}
+function startViewTimer(camId) {
+  stopViewTimer(camId);
+  if (!cameras[camId]) return;
+  cameras[camId].viewTimerInterval = setInterval(() => {
+    if (!cameras[camId]) return;
+    const sec = Math.floor((Date.now() - cameras[camId].viewerStartTime) / 1000);
+    cameras[camId].stats.time = fmtTime(sec);
+    if (selectedId === camId) {
+      const el = document.getElementById('d-time');
+      if (el) el.textContent = cameras[camId].stats.time;
+    }
+  }, 1000);
+}
+function stopViewTimer(camId) {
+  if (cameras[camId]?.viewTimerInterval) { clearInterval(cameras[camId].viewTimerInterval); cameras[camId].viewTimerInterval = null; }
+}
+
+// ── LISTA DE CÁMARAS ──
+function renderCamList() {
+  const list = document.getElementById('camList');
+  const ids  = Object.keys(cameras);
+  if (ids.length === 0) {
+    list.innerHTML = `<div style="font-family:'JetBrains Mono',monospace;font-size:.62rem;color:var(--text3);text-align:center;padding:20px 8px;">
+      Añadí un código de cámara o usá el escáner.</div>`;
+    return;
+  }
+  list.innerHTML = '';
+  ids.forEach(id => {
+    const cam = cameras[id];
+    const isActive = selectedId === id;
+    const el = document.createElement('div');
+    el.className = 'cam-item' + (isActive ? ' active' : '');
+    el.id = `ci-${id}`;
+    const dotClass = cam.status === 'live' ? 'live' : cam.status === 'connecting' ? 'connecting' : 'offline';
+    const statusTxt = cam.status === 'live' ? 'EN VIVO' : cam.status === 'connecting' ? 'Conectando…' : 'Desconectado';
+    el.innerHTML = `
+      <div class="cam-item-header">
+        <div class="cam-dot ${dotClass}"></div>
+        <div class="cam-name">${cam.name}</div>
+        ${cam.status === 'live' ? '<div class="cam-badge-live">LIVE</div>' : ''}
+      </div>
+      <div class="cam-thumb">
+        ${cam.status === 'live'
+          ? `<video id="tvid-${id}" autoplay playsinline muted style="width:100%;height:100%;object-fit:cover;"></video>`
+          : `<div class="cam-thumb-overlay">${statusTxt}</div>`}
+      </div>
+      <div class="cam-item-footer">
+        <div class="cam-footer-stat">ID: <span>${id}</span></div>
+        ${cam.torchState ? '<div class="cam-footer-stat" style="margin-left:auto;color:var(--yellow)">⚡</div>' : ''}
+        ${cam.gps ? '<div class="cam-footer-stat" style="color:var(--green)">📍</div>' : ''}
+        ${cam.sensorData ? '<div class="cam-footer-stat" style="color:var(--cyan)">📡</div>' : ''}
+      </div>`;
+    el.addEventListener('click', () => selectCamera(id));
+    list.appendChild(el);
+    if (cam.status === 'live' && cam.stream) {
+      const tv = document.getElementById(`tvid-${id}`);
+      if (tv) { tv.srcObject = cam.stream; tv.play().catch(() => {}); }
+    }
+  });
+}
+
+// ── GRID ──
+function renderGrid() {
+  const grid = document.getElementById('camGrid');
+  const emptyState = document.getElementById('emptyState');
+  const ids = Object.keys(cameras);
+  if (ids.length === 0) {
+    grid.style.display = 'none'; emptyState.style.display = 'flex'; return;
+  }
+  emptyState.style.display = 'none';
+  grid.style.display = 'grid';
+  grid.innerHTML = '';
+
+  ids.forEach(id => {
+    const cam  = cameras[id];
+    const cell = document.createElement('div');
+    cell.className = 'cam-cell' + (selectedId === id ? ' selected' : '');
+    cell.id = `cell-${id}`;
+
+    if (cam.status === 'live') {
+      const gpsText = cam.gps
+        ? `📍 ${(+cam.gps.lat).toFixed(5)}, ${(+cam.gps.lng).toFixed(5)} ±${cam.gps.acc != null ? (+cam.gps.acc).toFixed(0) : '?'}m`
+        : '';
+      cell.innerHTML = `
+        <video id="gvid-${id}" autoplay playsinline
+          style="width:100%;height:100%;object-fit:contain;filter:brightness(${cam.brightness || 1})"></video>
+        <div class="cell-hud-top">
+          <div class="cell-live-badge">● LIVE</div>
+          <div class="cell-cam-name">${cam.name}${cam.torchState ? ' ⚡' : ''}${cam.sensorData ? ' 📡' : ''}</div>
+        </div>
+        <div class="cell-hud-bot">
+          <div>
+            ${gpsText ? `<div class="cell-gps-badge">${gpsText}</div>` : ''}
+            <div class="cell-stats-row" style="margin-top:3px">
+              <div class="cell-stat">${cam.stats.lat || '—'}</div>
+              <div class="cell-stat">${cam.stats.bit || '—'}</div>
+              <div class="cell-stat">${cam.stats.res || '—'}</div>
+            </div>
+          </div>
+          <div class="cell-actions">
+            <button class="cell-action-btn" onclick="snapCell('${id}',event)" title="Captura">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M23 19a2 2 0 01-2 2H3a2 2 0 01-2-2V8a2 2 0 012-2h4l2-3h6l2 3h4a2 2 0 012 2z"/>
+                <circle cx="12" cy="13" r="4"/>
+              </svg>
+            </button>
+            <button class="cell-action-btn" onclick="focusCell('${id}',event)" title="Focus">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M8 3H5a2 2 0 00-2 2v3m18 0V5a2 2 0 00-2-2h-3m0 18h3a2 2 0 002-2v-3M3 16v3a2 2 0 002 2h3"/>
+              </svg>
+            </button>
+            <button class="cell-action-btn" onclick="removeCam('${id}','Cámara ${id} desconectada');event.stopPropagation()"
+              title="Desconectar" style="color:#ef4444">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
+              </svg>
+            </button>
+          </div>
+        </div>`;
+    } else if (cam.status === 'connecting') {
+      cell.innerHTML = `<div class="cam-cell-overlay">
+        <div class="mini-spinner"></div>
+        <div class="mini-spinner-txt">Conectando ${id}…</div></div>`;
+    } else {
+      cell.innerHTML = `<div class="cam-cell-overlay">
+        <div class="mini-spinner-txt" style="color:var(--red)">Desconectado</div>
+        <div class="mini-spinner-txt">${id}</div></div>`;
+    }
+
+    cell.addEventListener('click', e => {
+      if (!e.target.closest('.cell-action-btn')) selectCamera(id);
+    });
+    grid.appendChild(cell);
+
+    if (cam.status === 'live' && cam.stream) {
+      const gv = document.getElementById(`gvid-${id}`);
+      if (gv) {
+        gv.srcObject = cam.stream;
+        gv.muted = false;
+        gv.volume = cam.volume || 1;
+        gv.play().catch(() => {});
+      }
+    }
+  });
+
+  // Celdas vacías para layouts fijos
+  if (typeof currentLayout === 'number' && currentLayout > 1) {
+    const needed = currentLayout - ids.length;
+    for (let i = 0; i < needed && i < currentLayout; i++) {
+      const empty = document.createElement('div');
+      empty.className = 'cam-cell-empty';
+      empty.innerHTML = `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1">
+        <path d="M15 10l4.553-2.069A1 1 0 0121 8.82v6.36a1 1 0 01-1.447.89L15 14M3 8a2 2 0 012-2h10a2 2 0 012 2v8a2 2 0 01-2 2H5a2 2 0 01-2-2V8z"/>
+      </svg>`;
+      grid.appendChild(empty);
+    }
+  }
+}
+
+function updateCellStats(camId) {
+  const cell = document.getElementById(`cell-${camId}`);
+  if (!cell || !cameras[camId] || cameras[camId].status !== 'live') return;
+  const chips = cell.querySelectorAll('.cell-stat');
+  if (chips.length >= 3) {
+    chips[0].textContent = cameras[camId].stats.lat || '—';
+    chips[1].textContent = cameras[camId].stats.bit || '—';
+    chips[2].textContent = cameras[camId].stats.res || '—';
+  }
+}
+
+function updateCellGps(camId) {
+  const cam = cameras[camId];
+  if (!cam || cam.status !== 'live') return;
+  const cell = document.getElementById(`cell-${camId}`);
+  if (!cell) return;
+  const badge = cell.querySelector('.cell-gps-badge');
+  if (cam.gps && badge) {
+    badge.textContent = `📍 ${(+cam.gps.lat).toFixed(5)}, ${(+cam.gps.lng).toFixed(5)} ±${cam.gps.acc != null ? (+cam.gps.acc).toFixed(0) : '?'}m`;
+  } else if (cam.gps && !badge) {
+    renderGrid();
+  }
+}
+
+// ── SELECCIÓN ──
+function selectCamera(id) {
+  selectedId = id;
+  document.querySelectorAll('.cam-item').forEach(el => el.classList.remove('active'));
+  document.querySelectorAll('.cam-cell').forEach(el  => el.classList.remove('selected'));
+  const ci   = document.getElementById(`ci-${id}`);   if (ci)   ci.classList.add('active');
+  const cell = document.getElementById(`cell-${id}`); if (cell) cell.classList.add('selected');
+  renderDetailPanel();
+}
+
+// ── PANEL DERECHO ──
+function renderDetailPanel() {
+  const cam = selectedId ? cameras[selectedId] : null;
+
+  if (cam && cam.status === 'live') {
+    document.getElementById('noSelectionMsg').style.display  = 'none';
+    document.getElementById('detailContent').style.display   = 'block';
+    document.getElementById('detail-name').textContent = cam.name;
+    document.getElementById('detail-id').textContent   = 'ID: ' + cam.id;
+    updateDetailStats();
+    document.getElementById('controlsContent').style.display = 'none';
+    document.getElementById('controlsActive').style.display  = 'block';
+    // Reset snapshot preview
+    const snapPrev = document.getElementById('snapPreview');
+    if (snapPrev) snapPrev.style.display = 'none';
+    bindControls(selectedId);
+  } else {
+    document.getElementById('noSelectionMsg').style.display  = 'block';
+    document.getElementById('detailContent').style.display   = 'none';
+    document.getElementById('controlsContent').style.display = 'block';
+    document.getElementById('controlsContent').innerHTML = '<div class="no-selection">Sin cámara activa</div>';
+    document.getElementById('controlsActive').style.display  = 'none';
+  }
+  renderGpsPanel();
+  renderSensorPanel();
+  renderDevicePanel();
+}
+
+function updateDetailStats() {
+  const cam = selectedId ? cameras[selectedId] : null;
+  if (!cam) return;
+  const s = cam.stats;
+  document.getElementById('d-lat').textContent  = s.lat  || '—';
+  document.getElementById('d-bit').textContent  = s.bit  || '—';
+  document.getElementById('d-pkt').textContent  = s.pkt  || '—';
+  document.getElementById('d-q').textContent    = s.q    || '—';
+  document.getElementById('d-res').textContent  = s.res  || '—';
+  document.getElementById('d-time').textContent = s.time || '—';
+  const qEl = document.getElementById('d-q');
+  qEl.className = 'info-card-val ' + (s.q === 'Excelente' ? 'g' : s.q === 'Buena' ? 'y' : '');
+}
+
+function renderGpsPanel() {
+  const cam = selectedId ? cameras[selectedId] : null;
+  const gps = cam?.gps;
+  if (!gps) {
+    document.getElementById('gpsNoData').style.display = 'block';
+    document.getElementById('gpsCard').style.display   = 'none';
+    document.getElementById('gpsMapBtn').style.display = 'none';
+    return;
+  }
+  document.getElementById('gpsNoData').style.display = 'none';
+  document.getElementById('gpsCard').style.display   = 'block';
+  document.getElementById('gpsMapBtn').style.display = 'flex';
+  document.getElementById('g-lat').textContent  = gps.lat  != null ? (+gps.lat).toFixed(6)  : '—';
+  document.getElementById('g-lng').textContent  = gps.lng  != null ? (+gps.lng).toFixed(6)  : '—';
+  document.getElementById('g-acc').textContent  = gps.acc  != null ? (+gps.acc).toFixed(0)  + 'm' : '—';
+  document.getElementById('g-alt').textContent  = gps.alt  != null ? (+gps.alt).toFixed(0)  + 'm' : '—';
+  document.getElementById('g-spd').textContent  = gps.spd  != null ? ((+gps.spd) * 3.6).toFixed(1) + ' km/h' : '—';
+  document.getElementById('g-head').textContent = gps.head != null ? (+gps.head).toFixed(0) + '°' : '—';
+  document.getElementById('gpsMapBtn').onclick = () => {
+    window.open(`https://www.google.com/maps?q=${gps.lat},${gps.lng}&z=17`, '_blank');
+  };
+}
+
+function renderSensorPanel() {
+  const cam = selectedId ? cameras[selectedId] : null;
+  const sd  = cam?.sensorData;
+  if (!sd) {
+    document.getElementById('sensorNoData').style.display = 'block';
+    document.getElementById('sensorCard').style.display   = 'none';
+    return;
+  }
+  document.getElementById('sensorNoData').style.display = 'none';
+  document.getElementById('sensorCard').style.display   = 'block';
+  document.getElementById('s-alpha').textContent = sd.alpha != null ? (+sd.alpha).toFixed(1) + '°' : '—';
+  document.getElementById('s-beta').textContent  = sd.beta  != null ? (+sd.beta).toFixed(1)  + '°' : '—';
+  document.getElementById('s-gamma').textContent = sd.gamma != null ? (+sd.gamma).toFixed(1) + '°' : '—';
+}
+
+function renderDevicePanel() {
+  const cam = selectedId ? cameras[selectedId] : null;
+  const d   = cam?.deviceInfo;
+  if (!d) {
+    document.getElementById('diWait').style.display = 'block';
+    document.getElementById('diCard').style.display = 'none';
+    return;
+  }
+  document.getElementById('diWait').style.display = 'none';
+  document.getElementById('diCard').style.display = 'block';
+  const f = (id, val, cls) => {
+    const el = document.getElementById(id); if (!el) return;
+    el.textContent = val || '—';
+    if (cls) el.className = 'di-val ' + cls;
+  };
+  f('di-platform', d.platform);
+  f('di-browser',  d.browser);
+  f('di-os',       d.os);
+  f('di-screen',   d.screen);
+  f('di-mem',      d.memory  ? d.memory  + ' GB'       : null);
+  f('di-cpu',      d.cores   ? d.cores   + ' núcleos'  : null);
+  f('di-conn',     d.conn);
+  f('di-lang',     d.lang);
+  f('di-tz',       d.tz);
+  f('di-touch',    d.touch);
+  f('di-battery',  d.battery ? d.battery + (d.charging ? ' ⚡' : '') : null);
+  f('di-online',   d.online ? 'Sí' : 'No', d.online ? 'g' : 'r');
+}
+
+// ── BIND CONTROLES ──
+function bindControls(camId) {
+  const cam = cameras[camId];
+  if (!cam) return;
+  updateRemoteControlUI(camId);
+
+  // Voltear
+  document.getElementById('ctrl-remote-flip').onclick = () => {
+    if (sendCamCommand(camId, 'flip')) toast('Volteando cámara…', 'info');
+  };
+
+  // Flash
+  document.getElementById('ctrl-remote-torch').onclick = () => {
+    const cam = cameras[camId]; if (!cam) return;
+    const want = !cam.torchState;
+    if (sendCamCommand(camId, 'torch', want)) {
+      cam.torchState = want;
+      updateRemoteControlUI(camId);
+      toast(want ? 'Flash ON enviado' : 'Flash OFF enviado', 'info');
+    }
+  };
+
+  // GPS
+  document.getElementById('ctrl-remote-gps').onclick = () => {
+    const cam = cameras[camId]; if (!cam) return;
+    const action = cam.gpsActive ? 'gps_stop' : 'gps_start';
+    if (sendCamCommand(camId, action)) {
+      cam.gpsActive = !cam.gpsActive;
+      if (!cam.gpsActive) { cam.gps = null; renderGpsPanel(); }
+      updateRemoteControlUI(camId);
+      toast(cam.gpsActive ? 'GPS activado' : 'GPS desactivado', 'info');
+    }
+  };
+
+  // Snapshot (local del grid)
+  document.getElementById('ctrl-snap').onclick = () => {
+    // Primero intentamos captura local
+    const gv = document.getElementById(`gvid-${camId}`);
+    if (gv && gv.videoWidth) {
+      snapCell(camId);
+    } else {
+      // Pedimos snapshot a la cámara
+      if (sendCamCommand(camId, 'snapshot')) toast('Solicitando snapshot…', 'info');
+    }
+  };
+
+  // PiP
+  document.getElementById('ctrl-pip').onclick = async () => {
+    const gv = document.getElementById(`gvid-${camId}`);
+    if (!gv) return;
+    try {
+      if (document.pictureInPictureElement) await document.exitPictureInPicture();
+      else await gv.requestPictureInPicture();
+    } catch (e) { toast('PiP no disponible', 'error'); }
+  };
+
+  // Screen share remoto
+  document.getElementById('ctrl-screen').onclick = () => {
+    const cam = cameras[camId]; if (!cam) return;
+    // Enviamos comando toggle
+    if (sendCamCommand(camId, 'screen_toggle')) {
+      toast('Solicitando pantalla de la cámara…', 'info');
+      document.getElementById('ctrl-screen').classList.toggle('act-cyan');
+    }
+  };
+
+  // Grabación
+  document.getElementById('ctrl-rec').onclick = () => {
+    const cam = cameras[camId]; if (!cam) return;
+    if (cam.isRecording) {
+      if (sendCamCommand(camId, 'record_stop')) {
+        cam.isRecording = false; updateRemoteControlUI(camId);
+        toast('Detener grabación enviado', 'info');
+      }
+    } else {
+      if (sendCamCommand(camId, 'record_start')) {
+        cam.isRecording = true; updateRemoteControlUI(camId);
+        toast('Iniciar grabación enviado', 'info');
+      }
+    }
+  };
+
+  // Volumen local
+  const volSlider = document.getElementById('ctrl-vol');
+  const volVal    = document.getElementById('ctrl-vol-val');
+  if (volSlider) {
+    volSlider.value = cam.volume ?? 1;
+    volVal.textContent = Math.round((cam.volume ?? 1) * 100) + '%';
+    volSlider.oninput = () => {
+      const cam = cameras[camId]; if (!cam) return;
+      cam.volume = parseFloat(volSlider.value);
+      volVal.textContent = Math.round(cam.volume * 100) + '%';
+      const gv = document.getElementById(`gvid-${camId}`);
+      if (gv) gv.volume = cam.volume;
+    };
+  }
+
+  // Zoom remoto
+  const zoomSlider = document.getElementById('ctrl-zoom');
+  const zoomVal    = document.getElementById('ctrl-zoom-val');
+  if (zoomSlider) {
+    zoomSlider.value = cam.zoom || 1;
+    zoomVal.textContent = (cam.zoom || 1).toFixed(1) + '×';
+    let zoomDebounce;
+    zoomSlider.oninput = () => {
+      const cam = cameras[camId]; if (!cam) return;
+      cam.zoom = parseFloat(zoomSlider.value);
+      zoomVal.textContent = cam.zoom.toFixed(1) + '×';
+      clearTimeout(zoomDebounce);
+      zoomDebounce = setTimeout(() => sendCamCommand(camId, 'zoom', cam.zoom), 150);
+    };
+  }
+
+  // Brillo
+  const briSlider = document.getElementById('ctrl-bri');
+  const briVal    = document.getElementById('ctrl-bri-val');
+  if (briSlider) {
+    briSlider.value = cam.brightness || 1;
+    briVal.textContent = (cam.brightness || 1).toFixed(2) + '×';
+    let briDebounce;
+    briSlider.oninput = () => {
+      const cam = cameras[camId]; if (!cam) return;
+      cam.brightness = parseFloat(briSlider.value);
+      briVal.textContent = cam.brightness.toFixed(2) + '×';
+      const gv = document.getElementById(`gvid-${camId}`);
+      if (gv) gv.style.filter = `brightness(${cam.brightness})`;
+      clearTimeout(briDebounce);
+      briDebounce = setTimeout(() => sendCamCommand(camId, 'brightness', cam.brightness), 150);
+    };
+  }
+
+  // Desconectar
+  document.getElementById('ctrl-disconnect').onclick = () => {
+    removeCam(camId, `Cámara ${camId} desconectada`);
+  };
+}
+
+function updateRemoteControlUI(camId) {
+  const cam = cameras[camId]; if (!cam) return;
+
+  const torchBtn = document.getElementById('ctrl-remote-torch');
+  if (torchBtn) {
+    torchBtn.className = 'ctrl-btn' + (cam.torchState ? ' act-yellow' : '');
+    torchBtn.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+      <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+      ${cam.torchState ? 'Flash ON' : 'Flash'}`;
+  }
+
+  const gpsBtn = document.getElementById('ctrl-remote-gps');
+  if (gpsBtn) {
+    gpsBtn.className = 'ctrl-btn' + (cam.gpsActive ? ' act-green' : '');
+    gpsBtn.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+      <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0118 0z"/>
+      <circle cx="12" cy="10" r="3"/></svg>
+      ${cam.gpsActive ? 'GPS ON' : 'GPS'}`;
+  }
+
+  const recBtn = document.getElementById('ctrl-rec');
+  if (recBtn) {
+    if (cam.isRecording) {
+      recBtn.classList.add('rec-active');
+      recBtn.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <rect x="3" y="3" width="18" height="18" rx="2" fill="currentColor"/></svg> Detener Grabación`;
+    } else {
+      recBtn.classList.remove('rec-active');
+      recBtn.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3" fill="currentColor"/></svg>
+        Iniciar Grabación (en cámara)`;
+    }
+  }
+}
+
+// ── SNAPSHOT LOCAL ──
+function snapCell(camId, event) {
+  if (event) event.stopPropagation();
+  const gv = document.getElementById(`gvid-${camId}`);
+  if (!gv || !gv.videoWidth) { toast('Sin video disponible', 'error'); return; }
+  const canvas = document.createElement('canvas');
+  canvas.width  = gv.videoWidth;
+  canvas.height = gv.videoHeight;
+  canvas.getContext('2d').drawImage(gv, 0, 0);
+  const ts = new Date().toISOString().replace(/[:.]/g, '-').slice(0, -5);
+  canvas.toBlob(blob => {
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = `streamlink-cap-${camId}-${ts}.png`;
+    a.click();
+    URL.revokeObjectURL(a.href);
+    toast(`Captura guardada (Cam ${camId})`, 'success');
+  }, 'image/png');
+}
+
+function focusCell(camId, event) {
+  if (event) event.stopPropagation();
+  selectCamera(camId); setLayout(1);
+}
+
+// ── LAYOUT ──
+function setLayout(n) {
+  currentLayout = n;
+  const grid = document.getElementById('camGrid');
+  grid.className = 'cam-grid layout-' + n;
+  document.querySelectorAll('.view-btn').forEach(b => b.classList.remove('active'));
+  const lbtn = document.getElementById('vb-' + n);
+  if (lbtn) lbtn.classList.add('active');
+  const labels = { 1: '1×1', 2: '1×2', 4: '2×2', 9: '3×3', auto: 'Auto' };
+  document.getElementById('layoutLabel').textContent = labels[n] || n;
+  renderGrid();
+}
+function toggleAllFullscreen() {
+  const area = document.getElementById('gridArea');
+  if (!document.fullscreenElement) area.requestFullscreen().catch(() => {});
+  else document.exitFullscreen();
+}
+
+// ══════════════════════════
+//  AUTO SCANNER
+// ══════════════════════════
+const SCAN_CONCURRENCY = 500;
+const SCAN_TIMEOUT_MS  = 900;
+const SCAN_TOTAL       = 100000;
+let scanFoundCount = 0, scanChecked = 0, scanStartTime = 0;
+
+async function autoScan() {
+  if (isScanning) { stopScan(); return; }
+  isScanning = true; scanAbort = false;
+  scanFoundCount = 0; scanChecked = 0; scanStartTime = Date.now();
+  document.getElementById('scanBtn').classList.add('scanning');
+  document.getElementById('scanBtnLabel').textContent = '■ Detener escaneo';
+  updateTopStats();
+  toast('Escáner iniciado — 500 conexiones paralelas', 'info', 4000);
+
+  initAdminPeer(async () => {
+    const allIds = Array.from({ length: SCAN_TOTAL }, (_, i) => i.toString().padStart(5, '0'));
+    shuffleArray(allIds);
+
+    for (let offset = 0; offset < SCAN_TOTAL && !scanAbort; offset += SCAN_CONCURRENCY) {
+      const batch = allIds.slice(offset, offset + SCAN_CONCURRENCY).filter(id => !cameras[id]);
+      if (batch.length === 0) { scanChecked += SCAN_CONCURRENCY; continue; }
+      await Promise.allSettled(batch.map(id => probePeerFast(id)));
+      scanChecked = Math.min(offset + SCAN_CONCURRENCY, SCAN_TOTAL);
+      const pct     = Math.round((scanChecked / SCAN_TOTAL) * 100);
+      const elapsed = ((Date.now() - scanStartTime) / 1000).toFixed(0);
+      const eta     = elapsed > 0 ? Math.round(elapsed / (scanChecked / SCAN_TOTAL) - elapsed) : '?';
+      document.getElementById('scanProgressBar').style.width = pct + '%';
+      document.getElementById('scanBtnLabel').textContent = `■ Detener — ${pct}%`;
+      document.getElementById('scanStats').textContent =
+        `${scanChecked.toLocaleString()} de ${SCAN_TOTAL.toLocaleString()} · ${scanFoundCount} halladas · ETA ${eta}s`;
+      if (!scanAbort) await new Promise(r => setTimeout(r, 20));
+    }
+
+    if (!scanAbort) {
+      document.getElementById('scanProgressBar').style.width = '100%';
+      const elapsed = ((Date.now() - scanStartTime) / 1000).toFixed(1);
+      toast(
+        scanFoundCount > 0
+          ? `✓ Escaneo completo en ${elapsed}s — ${scanFoundCount} cámara(s) encontrada(s)`
+          : `Escaneo completo en ${elapsed}s — Sin cámaras detectadas`,
+        scanFoundCount > 0 ? 'success' : 'info', 5000
+      );
+    }
+    stopScan();
+  });
+}
+
+function probePeerFast(id) {
+  if (cameras[id]) return Promise.resolve();
+  return new Promise(resolve => {
+    let done = false;
+    const finish = () => { if (!done) { done = true; resolve(); } };
+    let conn;
+    try { conn = adminPeer.connect(id, { reliable: false, label: 'probe', serialization: 'none' }); }
+    catch (e) { return finish(); }
+    const timer = setTimeout(() => { try { conn?.close(); } catch (e) {} finish(); }, SCAN_TIMEOUT_MS);
+    conn.on('open', () => {
+      clearTimeout(timer);
+      try { conn.close(); } catch (e) {}
+      if (!cameras[id] && !scanAbort) { scanFoundCount++; connectCamera(id); }
+      finish();
+    });
+    conn.on('error', () => { clearTimeout(timer); finish(); });
+  });
+}
+
+function shuffleArray(arr) {
+  for (let i = arr.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [arr[i], arr[j]] = [arr[j], arr[i]];
+  }
+  return arr;
+}
+
+function stopScan() {
+  isScanning = false; scanAbort = true;
+  document.getElementById('scanBtn').classList.remove('scanning');
+  document.getElementById('scanBtnLabel').textContent = 'Escanear rango (00000–99999)';
+  document.getElementById('scanProgressBar').style.width = '0%';
+  document.getElementById('scanStats').textContent = '';
+  updateTopStats();
+}
+
+// ── EVENTOS ──
+document.getElementById('addCamBtn').addEventListener('click', () => {
+  const code = document.getElementById('manualCode').value.trim();
+  if (code) { connectCamera(code); document.getElementById('manualCode').value = ''; }
+});
+document.getElementById('manualCode').addEventListener('keydown', e => {
+  if (e.key === 'Enter') document.getElementById('addCamBtn').click();
+});
+document.getElementById('manualCode').addEventListener('input', e => {
+  e.target.value = e.target.value.replace(/\D/g, '').slice(0, 5);
+});
+document.getElementById('scanBtn').addEventListener('click', autoScan);
+
+// ── INIT ──
+initAdminPeer(() => {
+  setStatus('LISTO', 'badge-live');
+  toast('Admin panel listo', 'success', 2000);
+});
+updateTopStats();
+renderDetailPanel();
+</script>
+</body>
+</html>

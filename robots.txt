@@ -1,4 +1,0 @@
-User-agent: *
-Allow: /
-
-Sitemap: https://meli-nails.github.io/Solo-Leveling-System/sitemap.xml

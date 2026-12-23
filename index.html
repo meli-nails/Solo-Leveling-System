@@ -1,242 +1,1066 @@
-<!doctype html>
-<html lang="es">
-<head>
+<html lang="en"><head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#171923">
-<meta name="application-name" content="Pujalo">
-<meta name="build-version" content="pujalo-mobile-v5-20261216-01">
-<meta name="description" content="Participá en subastas online en Argentina. Consultá productos, costos por puja y tiempos disponibles antes de ofertar.">
-<meta name="robots" content="index,follow,max-image-preview:large">
-<link rel="canonical" href="https://meli-nails.github.io/Solo-Leveling-System/">
-<meta property="og:type" content="website">
-<meta property="og:locale" content="es_AR">
-<meta property="og:site_name" content="Pujalo">
-<meta property="og:title" content="Pujalo — Subastas online en Argentina">
-<meta property="og:description" content="Conocé productos, costos por puja y tiempos disponibles antes de participar.">
-<meta property="og:url" content="https://meli-nails.github.io/Solo-Leveling-System/">
-<meta name="twitter:card" content="summary">
-<meta name="twitter:title" content="Pujalo — Subastas online en Argentina">
-<meta name="twitter:description" content="Subastas online con costos y reglas visibles antes de participar.">
-<title>Pujalo — Subastas online</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Matías Ibarra | Software Engineer</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Newsreader:opsz,wght@6..72,500;6..72,600;6..72,700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=pujalo-mobile-v5-20261216-01">
-<script type="application/ld+json">
-{
-  "@context": "https://schema.org",
-  "@type": "WebSite",
-  "name": "Pujalo",
-  "url": "https://meli-nails.github.io/Solo-Leveling-System/",
-  "description": "Plataforma de subastas online en Argentina con pujas pagas en pesos argentinos.",
-  "inLanguage": "es-AR"
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+<link href="https://fonts.googleapis.com/css2?family=Satoshi:ital,wght@0,400;0,500;0,700;1,400;1,700&amp;family=Inter:wght@300;400;500;700&amp;family=Fragment+Mono&amp;display=swap" rel="stylesheet">
+
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{
+  scroll-behavior:smooth;
+  background-color: #000; /* Soluciona la línea blanca inferior en móviles */
 }
-</script>
+body{
+  background: transparent;
+  color:#fff;
+  font-family:'Inter',sans-serif;
+  -webkit-font-smoothing:antialiased;
+  overflow-x:hidden;
+}
+/* Evita el scroll del body cuando el menú móvil está abierto */
+body.no-scroll { overflow: hidden; }
+
+h1,h2,h3,h4,h5,h6,p,figure{margin:0}
+a{text-decoration:none;color:inherit}
+img{display:block;max-width:100%}
+
+/* ─── TOKENS ─── */
+:root{
+  --white:#fff;
+  --card-bg: rgba(20, 20, 25, 0.35);
+  --border-subtle: rgba(255, 255, 255, 0.08);
+  --border-highlight: rgba(255, 255, 255, 0.15);
+  --text-muted: rgba(255,255,255,.7);
+  --nav-h:72px;
+  --gap-section:80px;
+  --gap-section-lg:100px;
+  --radius-md: 16px;
+}
+
+/* ─── GLOBAL VIDEO BACKGROUND ─── */
+.global-video-bg {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100vh;
+  height: 100dvh;
+  z-index: -10;
+  overflow: hidden;
+  background: #000;
+}
+.global-video-bg video {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  filter: brightness(0.4) contrast(1.1);
+}
+.global-video-overlay {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to bottom, rgba(0,0,0,0.4) 0%, rgba(0,0,0,0.9) 100%);
+  z-index: 1;
+}
+
+/* ─── NAVBAR ─── */
+.navbar{
+  position:fixed;
+  top:0;left:0;right:0;
+  z-index:999;
+  height:var(--nav-h);
+  display:flex;
+  align-items:center;
+  padding:0 clamp(18px,4vw,40px);
+  background:rgba(0,0,0,.3);
+  backdrop-filter:blur(16px);
+  -webkit-backdrop-filter:blur(16px);
+  border-bottom: 1px solid transparent;
+  transition: background 0.3s, border-bottom 0.3s;
+}
+.navbar.scrolled {
+  background:rgba(5,5,5,.8);
+  border-bottom: 1px solid var(--border-subtle);
+}
+.navbar__inner{
+  width:100%;max-width:1600px;
+  margin:0 auto;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:24px;
+}
+.navbar__logo{ height:28px; width:auto; flex-shrink:0; position: relative; z-index: 1000; }
+.navbar__links{ display:flex; align-items:center; gap:8px; margin-left:auto; }
+.nav-link{
+  padding:6px 12px;
+  font-size:15px;
+  font-weight:400;
+  letter-spacing:-.02em;
+  color:rgba(255,255,255,.8);
+  border-radius:6px;
+  transition:color .2s,background .2s;
+  white-space:nowrap;
+}
+.nav-link:hover{color:#fff;background:rgba(255,255,255,.1)}
+
+/* ─── BOTONES ─── */
+.btn-glass {
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  gap:8px;
+  padding:12px 28px;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid var(--border-highlight);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border-radius: 100px;
+  font-size:clamp(14px,1.5vw,16px);
+  font-family:'Inter',sans-serif;
+  font-weight:500;
+  color:#fff;
+  cursor:pointer;
+  position:relative;
+  overflow:hidden;
+  transition: all .3s cubic-bezier(0.16, 1, 0.3, 1);
+  white-space:nowrap;
+  box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+}
+.btn-glass:hover{
+  border-color: rgba(255,255,255,.4);
+  box-shadow: 0 8px 25px rgba(255,255,255,.1);
+  transform:translateY(-2px);
+  background: rgba(255, 255, 255, 0.1);
+}
+
+/* ─── HAMBURGER ─── */
+.hamburger{
+  display:none;
+  flex-direction:column;
+  justify-content:center;
+  align-items: flex-end;
+  gap:6px;
+  width:44px;height:44px;
+  background:none;border:none;
+  cursor:pointer;
+  position: relative;
+  z-index:1005; /* Por encima del menú móvil */
+  pointer-events: auto;
+}
+.hamburger span{
+  display:block;
+  width:24px;height:2px;
+  background:#fff;
+  border-radius:2px;
+  transition:transform .3s ease,opacity .3s ease;
+}
+.hamburger.is-open span:nth-child(1){transform:translateY(8px) rotate(45deg)}
+.hamburger.is-open span:nth-child(2){opacity:0;transform:scaleX(0)}
+.hamburger.is-open span:nth-child(3){transform:translateY(-8px) rotate(-45deg)}
+
+/* ─── MOBILE MENU ─── */
+.mobile-menu{
+  position:fixed;
+  top: 0; left: 0;
+  width: 100%; height: 100vh; height: 100dvh;
+  z-index:900;
+  background:rgba(5,5,5,.95);
+  backdrop-filter:blur(25px);
+  -webkit-backdrop-filter:blur(25px);
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  gap:16px;
+  padding: 0 24px;
+  opacity:0;
+  visibility: hidden; /* Esto arregla el bloqueo de clicks cuando está cerrado */
+  pointer-events:none;
+  transform:translateY(-20px);
+  transition:opacity .4s ease, transform .4s ease, visibility .4s;
+}
+.mobile-menu.is-open{ 
+  opacity:1; 
+  visibility: visible;
+  pointer-events:auto; 
+  transform:translateY(0); 
+}
+.mobile-menu .nav-link{
+  font-size:clamp(24px,7vw,32px);
+  font-family:'Satoshi',sans-serif;
+  font-weight:500;
+  padding:12px 24px;
+  color:#fff;
+  width:100%;
+  text-align:center;
+  border-radius:12px;
+}
+
+/* ─── HERO ─── */
+#hero{
+  position:relative;
+  min-height:100vh;
+  min-height:100dvh;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  padding:calc(var(--nav-h) + 20px) 20px 40px;
+  text-align:center;
+}
+.hero-content{
+  position:relative;
+  z-index:1;
+  max-width:840px;
+  width:100%;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  gap:24px;
+}
+.badge, .section-tag, .skill-chip {
+  display:inline-flex;
+  align-items:center;
+  gap:8px;
+  padding:8px 18px;
+  background: rgba(25, 25, 30, 0.4);
+  backdrop-filter:blur(12px);
+  -webkit-backdrop-filter:blur(12px);
+  border: 1px solid var(--border-highlight);
+  border-top: 1px solid rgba(255,255,255,0.25);
+  box-shadow: 0 4px 20px rgba(0,0,0,0.3);
+  border-radius:30px;
+  font-size:13px;
+  font-weight: 500;
+  color:#fff;
+  letter-spacing: 0.02em;
+}
+.badge-dot, .section-tag__dot{
+  width:8px;height:8px;
+  border-radius:50%;
+  background: #fff;
+  flex-shrink:0;
+  box-shadow: 0 0 10px rgba(255,255,255,0.8);
+}
+.hero-title{
+  font-family:'Satoshi',sans-serif;
+  font-size:clamp(36px,8.5vw,92px);
+  font-weight:400;
+  line-height:1.05em;
+  letter-spacing:-0.02em;
+  color:#fff;
+  text-shadow: 0 4px 30px rgba(0,0,0,0.5);
+}
+.hero-subtitle{
+  font-size:clamp(15px,2.5vw,18px);
+  font-weight:400;
+  color:rgba(255,255,255,.9);
+  max-width:600px;
+  line-height:1.6;
+  text-shadow: 0 2px 10px rgba(0,0,0,0.5);
+}
+.hero-ctas{ display:flex; flex-wrap:wrap; justify-content:center; gap:16px; width:100%; }
+
+/* ─── UTILIDADES DE SECCIÓN ─── */
+.section-heading{
+  font-family:'Satoshi',sans-serif;
+  font-size:clamp(32px,6vw,80px);
+  font-weight:400;
+  line-height:1em;
+  color:#fff;
+  text-shadow: 0 4px 20px rgba(0,0,0,0.4);
+}
+.section-body{ font-size:clamp(15px,2vw,22px); font-weight:400; line-height:1.6; color:var(--text-muted); max-width:640px; }
+.divider{width:100%;height:1px;background:var(--border-subtle)}
+
+/* ─── PROJECTS GRID ─── */
+#projects-section{ padding: clamp(60px, 8vw, 100px) clamp(18px,5vw,40px); }
+.projects-grid{
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: 24px;
+  width: 100%;
+  max-width:1600px;
+  margin:0 auto;
+}
+.project-card{
+  display: block;
+  width: 100%;
+  position:relative;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border-subtle);
+  overflow:hidden;
+  cursor:pointer;
+  filter:grayscale(100%);
+  transition: all 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+  text-decoration: none;
+}
+.project-card:hover{
+  filter:grayscale(0);
+  transform: scale(1.02) translateY(-5px);
+  box-shadow: 0 20px 40px rgba(0, 0, 0, 0.6);
+  border-color: rgba(255,255,255,0.3);
+  z-index: 10;
+}
+.project-card img{ width:100%; height:100%; aspect-ratio: 16 / 10; display:block; object-fit:cover; }
+.project-card__overlay{
+  position:absolute;
+  bottom:16px;
+  left:50%;
+  transform:translateX(-50%);
+  width: calc(100% - 32px);
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:8px;
+  padding:12px 16px;
+  background: rgba(10, 10, 15, 0.6);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-top: 1px solid rgba(255,255,255,0.4);
+  border-radius:100px;
+  opacity:0;
+  transition:all .4s ease;
+  z-index: 2;
+}
+.project-card:hover .project-card__overlay{ opacity:1; background: rgba(20, 20, 25, 0.8); }
+.project-card__overlay span{ font-size: clamp(12px, 3vw, 14px); font-weight: 500; color:#fff; white-space:nowrap; }
+.project-card__overlay svg { width: 16px; height: 16px; fill: #ffffff; flex-shrink: 0; }
+
+/* ─── ABOUT SECTION ─── */
+#about-me{ padding: clamp(60px, 8vw, 100px) clamp(18px,5vw,40px); }
+.about-grid{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap: 40px;
+  max-width:1600px;
+  margin:0 auto;
+  align-items:start;
+}
+.about-info{
+  display:flex;flex-direction:column;gap: 24px;
+  background: var(--card-bg);
+  padding: clamp(24px, 4vw, 40px);
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border-subtle);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+}
+.about-info h2{font-family:'Satoshi',sans-serif;font-size:clamp(32px,5vw,60px);font-weight:400;line-height:1em;color:#fff}
+.about-info p{font-size:clamp(15px,1.8vw,17px);color:rgba(255,255,255,.8);line-height:1.6;max-width:640px}
+.skills-wrap{display:flex;flex-wrap:wrap;gap:10px}
+.experience-list{display:flex;flex-direction:column;gap:16px}
+.exp-row{
+  display:flex;justify-content:space-between;
+  align-items:center;
+  padding:16px 20px;
+  background: rgba(0,0,0,0.4);
+  border: 1px solid var(--border-subtle);
+  border-radius:12px;
+  flex-wrap:wrap;gap:8px;
+}
+.exp-row span{font-size:14px;color:rgba(255,255,255,.8);letter-spacing:-.02em}
+.exp-row span:first-child{color:#fff;font-weight:500}
+.about-photo{
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border-subtle);
+  overflow:hidden;
+  aspect-ratio:3/4;
+  width:100%;
+}
+.about-photo img{
+  width:100%; height:100%; object-fit:cover;
+  filter: grayscale(100%);
+  transition: filter 0.6s cubic-bezier(0.16, 1, 0.3, 1), transform 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.about-photo:hover img {
+  filter: grayscale(0%);
+  transform: scale(1.03);
+}
+
+/* ─── SERVICES INNOVATION (Spotlight Glass) ─── */
+#services{ padding: clamp(60px, 8vw, 100px) clamp(18px,5vw,40px); }
+.services-inner{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:40px;
+  max-width:1600px;
+  margin:0 auto;
+  align-items:start;
+}
+.services-left{display:flex;flex-direction:column;gap:20px}
+.services-cards { display: grid; gap: 16px; grid-template-columns: 1fr; }
+.service-card {
+  background: var(--card-bg);
+  border: 1px solid var(--border-subtle);
+  border-top: 1px solid rgba(255,255,255,0.15);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border-radius: var(--radius-md);
+  padding: clamp(24px, 4vw, 32px);
+  position: relative;
+  overflow: hidden;
+  box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+  transition: transform 0.3s ease, border-color 0.3s;
+}
+.service-card::before {
+  content: "";
+  position: absolute;
+  top: 0; left: 0; right: 0; bottom: 0;
+  background: radial-gradient(800px circle at var(--mouse-x, 50%) var(--mouse-y, 50%), rgba(255, 255, 255, 0.08), transparent 40%);
+  z-index: 0;
+  opacity: 0;
+  transition: opacity 0.3s ease;
+  pointer-events: none;
+}
+.service-card:hover::before { opacity: 1; }
+.service-card:hover { transform: translateY(-3px); border-color: rgba(255,255,255,0.3); }
+.service-card > * { position: relative; z-index: 1; }
+.service-card h4 { font-family:'Inter',sans-serif; font-size:clamp(18px,2vw,22px); font-weight:600; color:#fff; margin-bottom: 12px; }
+.service-card p { font-size:clamp(14px,1.5vw,16px); color:rgba(255,255,255,.75); line-height:1.6; }
+
+/* ─── STATS ─── */
+.stats-box{
+  background: var(--card-bg);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border: 1px solid var(--border-subtle);
+  border-top: 1px solid rgba(255,255,255,0.2);
+  border-radius: var(--radius-md);
+  display:flex;
+  flex-wrap:wrap;
+  justify-content:center;
+  gap:0;
+  padding: clamp(20px, 4vw, 32px) clamp(20px, 4vw, 40px);
+  max-width:1200px;
+  margin: 60px auto 0;
+  overflow:hidden;
+  box-shadow: 0 10px 30px rgba(0,0,0,0.4);
+}
+.stat-item{
+  flex:1;
+  min-width:200px;
+  display:flex;flex-direction:column;align-items:center;gap:8px;
+  padding:20px;
+}
+.stat-item+.stat-item{border-left:1px solid var(--border-subtle)}
+@media(max-width:640px){
+  .stat-item+.stat-item{border-left:none;border-top:1px solid var(--border-subtle)}
+}
+.stat-num{font-family:'Satoshi',sans-serif;font-size:clamp(32px,5vw,52px);font-weight:500;color:#fff}
+.stat-label{font-size:clamp(13px,1.5vw,16px);color:var(--text-muted);text-align:center;line-height:1.4}
+
+/* ─── FAQ INNOVATION (Terminal & Glass Accordion) ─── */
+#faq{ padding: clamp(60px, 8vw, 100px) clamp(18px,5vw,40px); }
+.faq-inner{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:40px;
+  max-width:1600px;
+  margin:0 auto;
+  align-items:start;
+}
+.faq-left{display:flex;flex-direction:column;gap:20px}
+
+.terminal-window {
+  background: rgba(10, 10, 12, 0.7);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border: 1px solid var(--border-subtle);
+  border-top: 1px solid rgba(255,255,255,0.15);
+  border-radius: var(--radius-md);
+  overflow: hidden;
+  box-shadow: 0 20px 40px rgba(0,0,0,0.6);
+  font-family: 'Fragment Mono', monospace;
+  margin-top: 10px;
+}
+.terminal-header {
+  background: rgba(20, 20, 25, 0.8);
+  padding: 12px 16px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  border-bottom: 1px solid var(--border-subtle);
+}
+.terminal-dot { width: 10px; height: 10px; border-radius: 50%; }
+.terminal-dot.red { background: #ff5f56; }
+.terminal-dot.yellow { background: #ffbd2e; }
+.terminal-dot.green { background: #27c93f; }
+.terminal-body { 
+  padding: 20px; 
+  color: #27c93f; 
+  font-size: clamp(12px, 2vw, 14px); 
+  line-height: 1.7; 
+  word-break: break-word; /* Previene desbordamiento en móviles muy chicos */
+}
+.terminal-line span { color: var(--text-muted); }
+.terminal-line strong { color: #5bc0de; font-weight: normal; }
+@keyframes blink { 50% { opacity: 0; } }
+
+.faq-list{display:flex;flex-direction:column;gap:16px;width:100%}
+.faq-item{
+  background: var(--card-bg);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border-radius: var(--radius-md);
+  box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+  border: 1px solid var(--border-subtle);
+  overflow:hidden;
+  cursor:pointer;
+  transition: background 0.3s ease, border-color 0.3s;
+}
+.faq-item:hover { background: rgba(30, 30, 35, 0.5); border-color: rgba(255,255,255,0.2); }
+.faq-question{
+  display:flex;justify-content:space-between;align-items:center;
+  gap:20px;
+  padding: 18px 20px;
+  font-size:clamp(14px,1.5vw,16px);
+  font-weight:500;
+  color:#fff;
+  line-height:1.4;
+  user-select:none;
+}
+.faq-icon{ flex-shrink:0; width:16px; height:16px; position:relative; transition:transform .4s ease; }
+.faq-icon::before,.faq-icon::after{ content:''; position:absolute; background:#fff; border-radius:2px; transition:transform .4s ease,opacity .4s ease; }
+.faq-icon::before{width:14px;height:2px;top:50%;left:50%;transform:translate(-50%,-50%)}
+.faq-icon::after{width:2px;height:14px;top:50%;left:50%;transform:translate(-50%,-50%)}
+.faq-item.open .faq-icon::after{transform:translate(-50%,-50%) rotate(90deg);opacity:0}
+.faq-answer{
+  max-height:0;
+  overflow:hidden;
+  padding:0 20px;
+  font-size:clamp(13px,1.3vw,15px);
+  color:rgba(255,255,255,.8);
+  line-height:1.6;
+  transition:max-height .4s var(--ease-out-expo), padding .4s var(--ease-out-expo);
+}
+.faq-item.open .faq-answer{padding:0 20px 20px}
+
+/* ─── FOOTER ─── */
+footer{
+  background: linear-gradient(to bottom, transparent, rgba(0,0,0,1));
+  padding:clamp(60px,8vw,120px) clamp(18px,5vw,40px) 40px;
+  display:flex;flex-direction:column;gap:50px;
+  align-items:center;
+  text-align:center;
+}
+.footer-cta{
+  display:flex;flex-direction:column;align-items:center;gap:24px;max-width:840px;
+  background: var(--card-bg);
+  padding: clamp(30px, 5vw, 50px) clamp(20px, 4vw, 40px);
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border-subtle);
+  border-top: 1px solid rgba(255,255,255,0.2);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  box-shadow: 0 20px 50px rgba(0,0,0,0.5);
+}
+.footer-cta h3{
+  font-family:'Satoshi',sans-serif;
+  font-size:clamp(22px,4vw,42px);
+  font-weight:500;
+  line-height:1.2;
+  color:#fff;
+}
+.footer-socials{display:flex;align-items:center;gap:20px}
+.footer-socials a{
+  display:flex;align-items:center;justify-content:center;
+  width:44px;height:44px;
+  border-radius:50%;
+  border:1px solid rgba(255,255,255,.2);
+  color:rgba(255,255,255,.9);
+  background: rgba(255,255,255,0.05);
+  font-size:18px;
+  transition:all .3s ease;
+}
+.footer-socials a:hover{
+  color:#fff; border-color:rgba(255,255,255,.5); background:rgba(255,255,255,.15);
+  transform: translateY(-3px); box-shadow: 0 10px 20px rgba(255,255,255,0.1);
+}
+.footer-bottom{
+  width:100%;max-width:1600px;
+  border-top:1px solid var(--border-subtle);
+  padding-top:24px;
+  display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;
+  gap:12px;
+}
+.footer-bottom p{font-size:13px;color:rgba(255,255,255,.6);letter-spacing:-.02em}
+.footer-bottom a{color:rgba(255,255,255,.8);text-decoration:underline}
+.footer-bottom a:hover{color:#fff}
+
+/* ─── RESPONSIVE RULES ─── */
+@media(max-width:992px){
+  .about-grid, .services-inner, .faq-inner { grid-template-columns: 1fr; gap: 32px; }
+  .stat-item+.stat-item{ border-left:none; border-top:1px solid var(--border-subtle); }
+}
+
+@media(max-width:768px){
+  .navbar__links{display:none !important;}
+  .hamburger{display:flex !important;}
+  .btn-glass { width: 100%; justify-content: center; }
+  .scroll-indicator{display:none;}
+  .reveal--left, .reveal--right { transform: translateY(30px); }
+  .project-card__overlay { opacity: 1; bottom: 12px; } 
+  .whatsapp-float { bottom: 20px; right: 20px; width: 50px; height: 50px; }
+  .whatsapp-float svg { width: 26px; height: 26px; }
+}
+
+@media(max-width:480px){
+  .hero-ctas{flex-direction:column;align-items:stretch}
+  .projects-grid { grid-template-columns: 1fr; }
+}
+
+/* ─── ANIMACIONES ─── */
+@keyframes heroFadeUp {
+  0% { opacity: 0; transform: translateY(30px); filter: blur(5px); }
+  100% { opacity: 1; transform: translateY(0); filter: blur(0); }
+}
+.hero-content .badge { animation: heroFadeUp 0.8s cubic-bezier(0.16, 1, 0.3, 1) 0.1s forwards; opacity: 0; }
+.hero-content .hero-title { animation: heroFadeUp 0.8s cubic-bezier(0.16, 1, 0.3, 1) 0.2s forwards; opacity: 0; }
+.hero-content .hero-subtitle { animation: heroFadeUp 0.8s cubic-bezier(0.16, 1, 0.3, 1) 0.3s forwards; opacity: 0; }
+.hero-content .hero-ctas { animation: heroFadeUp 0.8s cubic-bezier(0.16, 1, 0.3, 1) 0.4s forwards; opacity: 0; }
+
+.reveal {
+  opacity: 0; filter: blur(5px); transform: translateY(40px) scale(0.98);
+  transition: opacity 0.8s cubic-bezier(0.16, 1, 0.3, 1), transform 0.8s cubic-bezier(0.16, 1, 0.3, 1), filter 0.8s cubic-bezier(0.16, 1, 0.3, 1);
+  will-change: opacity, transform, filter;
+}
+.reveal.fade-up { transform: translateY(40px) scale(1); }
+.reveal.fade-left { transform: translateX(-30px) translateY(0) scale(1); }
+.reveal.fade-right { transform: translateX(30px) translateY(0) scale(1); }
+.reveal.zoom-in { transform: scale(0.9) translateY(10px); }
+
+.reveal.visible { opacity: 1; filter: blur(0); transform: translate(0, 0) scale(1); }
+
+.delay-1 { transition-delay: 0.1s; }
+.delay-2 { transition-delay: 0.2s; }
+
+/* ─── WHATSAPP FLOAT ─── */
+.whatsapp-float {
+  position: fixed; bottom: 30px; right: 30px; width: 60px; height: 60px;
+  background-color: #25D366; color: #fff; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  box-shadow: 0 4px 15px rgba(37, 211, 102, 0.4); z-index: 1000;
+  transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+.whatsapp-float:hover { transform: scale(1.1) translateY(-5px); box-shadow: 0 8px 25px rgba(37, 211, 102, 0.6); color: #fff; }
+.whatsapp-float svg { width: 32px; height: 32px; fill: currentColor; }
+</style>
+  
 </head>
 <body>
-<header class="topbar">
-  <a class="brand" href="#inicio" aria-label="Pujalo, inicio">
-    <svg class="brand-symbol" viewBox="0 0 48 48" aria-hidden="true">
-      <path d="M7 39h28M12 34h23M17 29h18" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round"/>
-      <g transform="rotate(-43 26 16)" fill="currentColor">
-        <rect x="18" y="4" width="16" height="9" rx="2"/>
-        <rect x="21" y="14" width="10" height="16" rx="2"/>
-        <rect x="17" y="29" width="18" height="7" rx="2"/>
-      </g>
-    </svg>
-    <span>Pujalo</span>
-  </a>
 
-  <nav class="desktop-nav" aria-label="Navegación principal">
-    <a class="nav-active" href="#inicio">Inicio</a>
-    <a href="#subastas">Subastas</a>
-    <a href="#como-funciona">Cómo funciona</a>
-    <a href="#reglas">Preguntas</a>
-    <a id="admin-nav" href="#admin-panel" hidden>Administración</a>
-  </nav>
+<div class="global-video-bg">
+  <video autoplay="" muted="" loop="" playsinline="" aria-hidden="true">
+    <source src="https://raw.githubusercontent.com/matiasibarra-dev/portfolio/main/Fondo.mp4" type="video/mp4">
+  </video>
+  <div class="global-video-overlay"></div>
+</div>
 
-  <div class="account-area">
-    <a id="admin-shortcut" class="button button-quiet" href="#admin-panel" hidden>Admin</a>
-    <span id="account-name" class="account-name" hidden></span>
-    <span id="wallet-balance" class="wallet-balance" hidden>$ 0</span>
-    <button id="add-balance" class="button button-wallet" hidden>+ Cargar saldo</button>
-    <button id="auth-open" class="button button-login" type="button">Iniciar sesión</button>
-    <button id="signup-open" class="button button-register" type="button">Registrarse</button>
-    <button id="logout" class="button button-quiet" type="button" hidden>Salir</button>
-    <button id="mobile-menu-toggle" class="mobile-menu-toggle" type="button" aria-label="Abrir menú" aria-expanded="false" aria-controls="mobile-menu">
-      <span></span><span></span><span></span>
-    </button>
-  </div>
+<nav class="navbar" role="navigation" aria-label="Main navigation" id="mainNav">
+  <div class="navbar__inner">
+    <a href="#hero" class="navbar__logo-link" aria-label="Home">
+      <img src="https://framerusercontent.com/images/6tgxXoNxl1P8llnNFQNUsphYFbU.svg" alt="Portfolite logo" class="navbar__logo">
+    </a>
 
-  <div id="mobile-menu" class="mobile-menu" hidden>
-    <a href="#inicio">Inicio</a>
-    <a href="#subastas">Subastas</a>
-    <a href="#como-funciona">Cómo funciona</a>
-    <a href="#reglas">Preguntas y reglas</a>
-    <a id="mobile-admin-nav" href="#admin-panel" hidden>Administración</a>
-    <button id="mobile-logout" type="button" hidden>Cerrar sesión</button>
-  </div>
-</header>
-
-<main>
-<section id="inicio" class="hero">
-  <div class="hero-copy">
-    <p class="hero-eyebrow">SUBASTAS ONLINE · ARGENTINA</p>
-    <h1>Subastas online.<br><span>Reglas claras.</span></h1>
-    <p>Explorá productos, consultá el costo de cada puja y conocé cuánto tiempo queda antes de participar.</p>
-    <a class="button button-primary" href="#subastas">Explorar subastas <span aria-hidden="true">→</span></a>
-  </div>
-  <aside class="hero-note" aria-label="Información importante">
-    <span class="hero-note-label">ANTES DE PARTICIPAR</span>
-    <p>El costo de cada puja se informa antes de participar y se descuenta de tu saldo al confirmar.</p>
-    <a href="#reglas">Leer reglas y costos <span aria-hidden="true">↗</span></a>
-  </aside>
-</section>
-
-<section id="subastas" class="section auctions-section">
-  <div class="section-heading">
-    <div class="heading-title">
-      <span class="heading-star" aria-hidden="true">★</span>
-      <h2>Subastas destacadas</h2>
+    <div class="navbar__links" id="desktopLinks">
+      <a href="#services" class="nav-link">Expertise</a>
+      <a href="#projects-section" class="nav-link">Cases</a>
+      <a href="#faq" class="nav-link">FAQ &amp; Contact</a>
     </div>
-    <a class="view-all" href="#auction-grid">Ver todas <span aria-hidden="true">⟶</span></a>
-  </div>
-  <div id="auction-grid" class="auction-grid"><div class="loading-card">Cargando subastas…</div></div>
-  <p id="auction-empty" class="empty-state" hidden>No hay subastas activas en este momento. Estamos preparando las próximas oportunidades.</p>
-</section>
 
-<section class="trust-strip" aria-label="Ventajas y condiciones de Pujalo">
-  <article class="trust-card">
-    <span class="trust-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3 4.5 6v5.2c0 4.7 3.1 8 7.5 9.8 4.4-1.8 7.5-5.1 7.5-9.8V6L12 3Z" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="m8.5 12 2.2 2.2 4.8-4.8" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
-    <span><b>Costos visibles</b><small>Sabés cuánto cuesta pujar antes de confirmar.</small></span>
-  </article>
-  <article class="trust-card">
-    <span class="trust-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 7.5h16v11H4zM4 10h16M7 15h4" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"/><path d="M7 4h13" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></span>
-    <span><b>Saldo a la vista</b><small>El importe se descuenta al registrar la puja.</small></span>
-  </article>
-  <article class="trust-card">
-    <span class="trust-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 12h16v8H4zM3 8h18v4H3zM12 8v12M12 8H8.5a2 2 0 1 1 2-2L12 8Zm0 0h3.5a2 2 0 1 0-2-2L12 8Z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg></span>
-    <span><b>Recargas online</b><small>Mercado Pago acredita cuando confirma el pago.</small></span>
-  </article>
-  <article class="trust-card">
-    <span class="trust-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 4h8v4a4 4 0 0 1-8 0V4ZM8 6H4v2a4 4 0 0 0 4 4m8-6h4v2a4 4 0 0 1-4 4m-4 0v5m-4 3h8m-6-3h4" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
-    <span><b>Subastas en vivo</b><small>Seguí el reloj y participá mientras estén activas.</small></span>
-  </article>
-</section>
-
-<section id="como-funciona" class="how-section">
-  <div class="how-banner">
-    <div class="how-copy">
-      <h2>¿Cómo funciona?</h2>
-      <p>Es muy simple: registrate, recargá tu saldo y empezá a pujar.</p>
-    </div>
-    <button id="how-more" class="button button-more" type="button" aria-expanded="false">Saber más <span aria-hidden="true">→</span></button>
-  </div>
-  <div id="how-details" class="how-details" hidden>
-    <div class="steps">
-      <article><b>01</b><h3>Creá tu cuenta</h3><p>Registrate para consultar tu saldo y participar.</p></article>
-      <article><b>02</b><h3>Revisá las reglas</h3><p>Antes de pujar ves el costo por oferta y cuánto aumenta el precio.</p></article>
-      <article><b>03</b><h3>Participá en vivo</h3><p>Cada puja válida descuenta su costo y reinicia el contador.</p></article>
-      <article><b>04</b><h3>Conocé el resultado</h3><p>Al finalizar el reloj, se publica el resultado y el proceso de entrega.</p></article>
+    <div class="navbar__cta">
+      <button class="hamburger" id="hamburgerBtn" aria-label="Open menu" aria-expanded="false" aria-controls="mobileMenu">
+        <span></span>
+        <span></span>
+        <span></span>
+      </button>
     </div>
   </div>
-</section>
-
-<section id="reglas" class="rules-section">
-  <details>
-    <summary>Reglas y costos de participación</summary>
-    <p>Las pujas tienen un costo y se cobran aunque no ganes. El precio final del producto se paga aparte por quien resulte ganador. Consultá las condiciones de cada subasta y participá únicamente si entendés y aceptás sus reglas. El saldo se carga por adelantado y cada puja descuenta $1.000. Las recargas se acreditan únicamente cuando Mercado Pago confirma el pago.</p>
-  </details>
-</section>
-
-<section id="admin-panel" class="section admin-section" hidden>
-  <div class="section-heading">
-    <div><span class="admin-eyebrow">CONTROL DE LA PLATAFORMA</span><h2>Panel de administración</h2><p>Gestión de productos y subastas.</p></div>
-    <span class="admin-badge">ADMIN</span>
-  </div>
-  <div class="admin-overview" id="admin-overview">
-    <article><small>PRODUCTOS</small><strong id="admin-products-count">—</strong></article>
-    <article><small>SUBASTAS</small><strong id="admin-auctions-count">—</strong></article>
-    <article><small>PUJAS REGISTRADAS</small><strong id="admin-bids-count">—</strong></article>
-  </div>
-  <div class="admin-grid">
-    <form id="product-form" class="admin-card">
-      <h3>Nuevo producto</h3>
-      <label>Nombre<input name="name" required maxlength="120" placeholder="Ej. Auriculares inalámbricos"></label>
-      <label>Descripción<textarea name="description" rows="3" maxlength="600" placeholder="Detalles del producto"></textarea></label>
-      <label>URL de imagen<input name="image_url" type="url" placeholder="https://…"></label>
-      <label>Categoría<input name="category" maxlength="60" placeholder="Tecnología"></label>
-      <button class="button button-primary">Guardar producto</button>
-    </form>
-    <form id="auction-form" class="admin-card">
-      <h3>Publicar subasta</h3>
-      <label>Producto<select name="product_id" id="product-select" required><option value="">Primero creá un producto</option></select></label>
-      <label>Costo por puja (ARS)<input name="bid_cost" type="number" min="1" step="0.01" required placeholder="Ej. 1000"></label>
-      <label>Duración inicial (minutos)<input name="duration" type="number" min="1" max="10080" value="60" required></label>
-      <label>Incremento por puja<input value="$0,01 (1 centavo)" disabled></label>
-      <button class="button button-primary">Iniciar subasta</button>
-    </form>
-  </div>
-  <div class="admin-activity admin-card">
-    <div class="admin-activity-heading"><h3>Actividad reciente</h3><button type="button" id="admin-refresh" class="button button-outline">Actualizar</button></div>
-    <div class="admin-table-wrap"><table class="admin-table"><thead><tr><th>Fecha</th><th>Subasta</th><th>Usuario</th><th>Puja</th><th>Costo</th></tr></thead><tbody id="admin-bids-body"><tr><td colspan="5">Cargando actividad…</td></tr></tbody></table></div>
-  </div>
-</section>
-</main>
-
-<footer class="site-footer">
-  <a class="brand" href="#inicio" aria-label="Pujalo, inicio"><span>Pujalo</span></a>
-  <span>Cada puja tiene un costo. Conocelo antes de participar.</span>
-  <span>© <span id="year"></span> Pujalo</span>
-</footer>
-
-<nav class="bottom-nav" aria-label="Navegación móvil">
-  <a class="bottom-nav-item active" href="#inicio" aria-current="page">
-    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-7h-6v7H4a1 1 0 0 1-1-1z" fill="currentColor"/></svg><span>Inicio</span>
-  </a>
-  <a class="bottom-nav-item" href="#subastas">
-    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12l-1.5 8a4.6 4.6 0 0 1-9 0zM6 7H3v2a4 4 0 0 0 4 4m11-6h3v2a4 4 0 0 1-4 4M12 15v5m-5 1h10" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Subastas</span>
-  </a>
-  <button id="bottom-wallet" class="bottom-nav-item" type="button">
-    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v16H6.5A2.5 2.5 0 0 1 4 16.5zM4 7h16M16 12h4v4h-4a2 2 0 0 1 0-4z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg><span>Mi Billetera</span>
-  </button>
-  <button id="bottom-account" class="bottom-nav-item" type="button">
-    <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="7" r="4" fill="currentColor"/><path d="M4 21a8 8 0 0 1 16 0" fill="currentColor"/></svg><span>Mi Cuenta</span>
-  </button>
 </nav>
 
-<div id="auth-modal" class="modal-backdrop" hidden>
-  <section class="auth-modal" role="dialog" aria-modal="true" aria-labelledby="auth-title">
-    <button id="auth-close" class="modal-close" aria-label="Cerrar">×</button>
-    <span class="modal-eyebrow">TU CUENTA PUJALO</span><h2 id="auth-title">Ingresá y participá</h2>
-    <div class="auth-tabs"><button type="button" class="active" data-mode="login">Ingresar</button><button type="button" data-mode="signup">Crear cuenta</button></div>
-    <form id="auth-form">
-      <label id="name-field" hidden>Nombre<input name="display_name" maxlength="60" autocomplete="name"></label>
-      <label>Correo electrónico<input name="email" type="email" required autocomplete="email"></label>
-      <label>Contraseña<input name="password" type="password" required minlength="8" autocomplete="current-password"></label>
-      <button class="button button-primary" id="auth-submit">Ingresar</button>
-      <button type="button" id="forgot-password" class="text-button">¿Olvidaste tu contraseña?</button>
-    </form>
-    <p id="auth-message" class="form-message" aria-live="polite"></p>
-    <p class="auth-disclaimer">Al crear tu cuenta aceptás consultar las condiciones de cada subasta antes de participar.</p>
-  </section>
+<div class="mobile-menu" id="mobileMenu" aria-hidden="true" role="dialog" aria-label="Mobile navigation">
+  <a href="#services" class="nav-link" data-mobile-link="">Expertise</a>
+  <a href="#projects-section" class="nav-link" data-mobile-link="">Cases</a>
+  <div class="mobile-menu-divider"></div>
+  <a href="#faq" class="nav-link" data-mobile-link="">FAQ &amp; Contact</a>
 </div>
 
-<div id="wallet-modal" class="modal-backdrop" hidden>
-  <section class="auth-modal wallet-modal" role="dialog" aria-modal="true" aria-labelledby="wallet-title">
-    <button id="wallet-close" class="modal-close" aria-label="Cerrar">×</button>
-    <span class="modal-eyebrow">BILLETERA PREPAGA</span><h2 id="wallet-title">Cargar saldo</h2>
-    <p>Elegí cuánto querés agregar a tu billetera. El saldo se acredita cuando el pago queda aprobado.</p>
-    <form id="topup-form">
-      <label>Importe en pesos argentinos<input name="amount" type="number" min="1000" max="500000" step="100" required placeholder="Ej. 5000"></label>
-      <small>Mínimo $1.000 · Máximo $500.000</small>
-      <button class="button button-primary" id="topup-submit">Continuar a Mercado Pago</button>
-    </form>
-    <p class="auth-disclaimer">Cada puja descuenta $1.000 de tu saldo. Las recargas pendientes no habilitan pujas.</p>
-  </section>
+<section id="hero">
+  <div class="hero-content">
+    <div class="badge">
+      <span class="badge-dot"></span>
+      Business-Driven Engineering
+    </div>
+
+    <h1 class="hero-title"> Crafting High<br>Performance Digital<br>Experiences</h1>
+
+    <p class="hero-subtitle">
+      I build and refactor web applications into reliable, fast, and scalable digital assets.
+    </p>
+
+    <div class="hero-ctas">
+      <a href="#projects-section" class="btn-glass">View Cases</a>
+    </div>
+  </div>
+</section>
+
+<section id="projects-section">
+  <div style="max-width:1600px;margin:0 auto;">
+    <div class="row reveal fade-up" style="margin-bottom:32px;">
+      <p class="section-body" style="font-size:clamp(18px,2vw,24px);max-width:none; color: #fff;">Engineering Case Studies</p>
+    </div>
+    <div class="divider" style="margin-bottom:32px;"></div>
+  </div>
+
+  <div class="projects-grid">
+    <a href="#" class="project-card reveal fade-up">
+      <img src="handset.png" alt="SaaS Dashboard" loading="lazy">
+      <div class="project-card__overlay">
+        <span>Case Study: SaaS Analytics Dashboard</span>
+        <svg viewBox="0 0 256 256" aria-hidden="true"><path d="M200,64V168a8,8,0,0,1-16,0V83.31L69.66,197.66a8,8,0,0,1-11.32-11.32L172.69,72H88a8,8,0,0,1,0-16H192A8,8,0,0,1,200,64Z"></path></svg>
+      </div>
+    </a>
+
+    <a href="hambur.html" class="project-card reveal fade-up delay-1">
+      <img src="hambur.png" alt="Corporate Platform" loading="lazy">
+      <div class="project-card__overlay">
+        <span>Case Study: Corporate Platform Refactor</span>
+        <svg viewBox="0 0 256 256" aria-hidden="true"><path d="M200,64V168a8,8,0,0,1-16,0V83.31L69.66,197.66a8,8,0,0,1-11.32-11.32L172.69,72H88a8,8,0,0,1,0-16H192A8,8,0,0,1,200,64Z"></path></svg>
+      </div>
+    </a>
+    
+    <a href="#" class="project-card reveal fade-up delay-2">
+      <img src="car.png" alt="High-Converting Landing" loading="lazy">
+      <div class="project-card__overlay">
+        <span>Case Study: High-Converting Tech Landing</span>
+        <svg viewBox="0 0 256 256" aria-hidden="true"><path d="M200,64V168a8,8,0,0,1-16,0V83.31L69.66,197.66a8,8,0,0,1-11.32-11.32L172.69,72H88a8,8,0,0,1,0-16H192A8,8,0,0,1,200,64Z"></path></svg>
+      </div>
+    </a>
+  </div>
+</section>
+
+<section id="about-me">
+  <div class="about-grid">
+    <div class="about-info reveal fade-left">
+      <div>
+        <h2>Business-Driven Engineering</h2>
+      </div>
+      <p>
+        <strong>What I do:</strong> I transform standard web applications into high-end digital experiences.<br><br>
+        <strong>For whom:</strong> Businesses and founders who demand reliability, precision, and a premium UI.<br><br>
+        <strong>The result:</strong> Scalable, fast, and secure platforms that build user trust and increase conversions.
+      </p>
+      <div class="divider"></div>
+
+      <div>
+        <p style="font-size:13px;color:rgba(255,255,255,.6);margin-bottom:12px;text-transform:uppercase;letter-spacing:.08em">Core Technology Stack</p>
+        <div class="skills-wrap">
+          <span class="skill-chip">React &amp; ES6+</span>
+          <span class="skill-chip">Tailwind CSS</span>
+          <span class="skill-chip">Node.js</span>
+          <span class="skill-chip">PostgreSQL</span>
+        </div>
+      </div>
+
+      <div class="divider"></div>
+
+      
+    </div>
+
+    <div class="about-photo reveal fade-right delay-1">
+      <img src="https://images.unsplash.com/photo-1558494949-ef010cbdcc31?auto=format&amp;fit=crop&amp;w=1000&amp;q=80" alt="Server Infrastructure" loading="lazy">
+    </div>
+  </div>
+</section>
+
+<section id="services">
+  <div class="services-inner">
+    <div class="services-left reveal fade-left">
+      <div class="section-tag">
+        <span class="section-tag__dot"></span>
+        Solving Business Problems
+      </div>
+      <h2 class="section-heading">Expertise</h2>
+      <p class="section-body">I don't just write scripts; I engineer solutions that align with your business goals, ensuring your product is a reliable asset, not a technical liability.</p>
+
+      <div class="skills-wrap" style="margin-top:16px;">
+        <span class="skill-chip">Clear Communication</span>
+        <span class="skill-chip">Clean Architecture</span>
+        <span class="skill-chip">Security Minded</span>
+      </div>
+    </div>
+
+    <div class="services-cards" id="spotlight-container">
+      <div class="service-card reveal fade-up">
+        <h4>UI/UX Refactoring</h4>
+        <div class="divider" style="margin-bottom:16px;"></div>
+        <p>Transforming clunky or outdated interfaces into intuitive, premium experiences that build immediate user trust and increase conversion rates.</p>
+      </div>
+      <div class="service-card reveal fade-up delay-1">
+        <h4>Scalable Backend Logic</h4>
+        <div class="divider" style="margin-bottom:16px;"></div>
+        <p>Building highly reliable applications from the ground up, ensuring your platform's architecture is secure, fast, and ready to handle business growth.</p>
+      </div>
+      <div class="service-card reveal fade-up delay-2">
+        <h4>Business-Driven Dev</h4>
+        <div class="divider" style="margin-bottom:16px;"></div>
+        <p>Aligning technology with your objectives. I prioritize flawless logic and delivering a tangible return on investment through clean, maintainable code.</p>
+      </div>
+    </div>
+  </div>
+
+
+</section>
+
+<section id="faq">
+  <div class="faq-inner">
+    <div class="faq-left reveal fade-left">
+      <div class="section-tag">
+        <span class="section-tag__dot"></span>
+        FAQ's
+      </div>
+      <h2 class="section-heading">Answers</h2>
+      <p class="section-body text-muted">Transparency is key to a great partnership. Here is how I work and what you can expect from my engineering standards.</p>
+
+      <div class="terminal-window reveal zoom-in delay-1">
+        <div class="terminal-header">
+          <div class="terminal-dot red"></div>
+          <div class="terminal-dot yellow"></div>
+          <div class="terminal-dot green"></div>
+        </div>
+        <div class="terminal-body">
+          <div class="terminal-line"><span>matias@dev:~$</span> sudo nmap -sV target_infrastructure</div>
+          <div class="terminal-line" style="margin-top:8px">&gt; Analyzing architecture... [Secure]</div>
+          <div class="terminal-line">&gt; Refactoring UI/UX components... [OK]</div>
+          <div class="terminal-line">&gt; Deploying optimized logic... [OK]</div>
+          <div class="terminal-line" style="margin-top:8px; color:#fff">System optimized for <strong>maximum conversion</strong>.</div>
+          <div class="terminal-line" style="margin-top:8px"><span>matias@dev:~$</span> <span style="animation: blink 1s step-end infinite;">█</span></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="faq-list reveal fade-right delay-1">
+      <div class="faq-item">
+        <div class="faq-question">
+          <span>Can I trust you with my project?</span>
+          <span class="faq-icon" aria-hidden="true"></span>
+        </div>
+        <div class="faq-answer">
+          <p>Absolutely. Reliability is my core value. I provide transparent timelines, regular progress updates, and I deliver clean, maintainable code that you truly own.</p>
+        </div>
+      </div>
+
+      <div class="faq-item">
+        <div class="faq-question">
+          <span>What is your exact tech stack?</span>
+          <span class="faq-icon" aria-hidden="true"></span>
+        </div>
+        <div class="faq-answer">
+          <p>I specialize deeply in JavaScript (ES6+), React, and Tailwind CSS for modern interfaces, alongside robust backend logic. I am also experienced in security fundamentals to ensure the platforms I build are not just fast, but secure against vulnerabilities.</p>
+        </div>
+      </div>
+
+      <div class="faq-item">
+        <div class="faq-question">
+          <span>Can you fix an underperforming application?</span>
+          <span class="faq-icon" aria-hidden="true"></span>
+        </div>
+        <div class="faq-answer">
+          <p>Yes, this is my specialty. I audit the existing codebase, identify performance bottlenecks, and execute complete UI and backend logic refactoring to make the product function flawlessly.</p>
+        </div>
+      </div>
+
+      <div class="faq-item">
+        <div class="faq-question">
+          <span>Do you understand the business side?</span>
+          <span class="faq-icon" aria-hidden="true"></span>
+        </div>
+        <div class="faq-answer">
+          <p>Yes. I don't just look at tickets; I look at your goals. Whether it's increasing conversions through better UI or ensuring the backend logic supports your sales model, business success drives my engineering decisions.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<a href="https://wa.me/5493812096455?text=Hola%20Matías,%20vengo%20de%20tu%20portfolio%20y%20me%20gustaría%20hacerte%20una%20consulta." class="whatsapp-float" target="_blank" rel="noopener noreferrer" aria-label="Chat on WhatsApp">
+  <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+    <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z"></path>
+  </svg>
+</a>
+
+<footer>
+  <div class="footer-cta reveal zoom-in">
+    <div class="badge" style="background:rgba(10,10,10,.6)">
+      <span style="width:7px;height:7px;border-radius:50%;background:#fff;display:inline-block;flex-shrink:0"></span>
+      Available For Work
+    </div>
+    <h3>Ready to build a reliable digital product that drives results? Let's talk business.</h3>
+    <a href="negociación.html" target="_blank" rel="noopener" class="btn-glass" style="font-size:16px;padding:14px 32px">Discuss Your Project</a>
+
+    <div class="footer-socials">
+      <a href="https://github.com/matiasibarra-dev" target="_blank" rel="noopener" aria-label="GitHub">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 0C5.374 0 0 5.373 0 12c0 5.302 3.438 9.8 8.205 11.387.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 21.795 24 17.298 24 12c0-6.627-5.373-12-12-12z"></path></svg>
+      </a>
+      <a href="https://www.linkedin.com/in/matias-leonel-ibarra-4080a9413/" target="_blank" rel="noopener" aria-label="LinkedIn">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433c-1.144 0-2.063-.926-2.063-2.065 0-1.138.92-2.063 2.063-2.063 1.14 0 2.064.925 2.064 2.063 0 1.139-.925 2.065-2.064 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z"></path></svg>
+      </a>
+      <a href="#" target="_blank" rel="noopener" aria-label="X (Twitter)">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-4.714-6.231-5.401 6.231H2.766l7.73-8.835L1.254 2.25H8.08l4.713 6.231 5.45-6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"></path></svg>
+      </a>
+    </div>
+  </div>
+
+  <div class="footer-bottom">
+  <p>
+    <a href="mailto:contact@matiasibarra.dev?subject=Inquiry:%20Software%20Engineering%20Services" style="color: inherit; text-decoration: underline;">
+      contact@matiasibarra.dev
+    </a>
+  </p>
+  <p>All rights reserved, ©2026</p>
 </div>
-<div id="toast" class="toast" role="status" aria-live="polite"></div>
-<script type="module" src="app.js?v=pujalo-mobile-v5-20261216-01"></script>
-</body>
-</html>
+</footer>
+
+<script>
+document.addEventListener("DOMContentLoaded", function() {
+  'use strict';
+
+  /* ── Hamburger / mobile menu ── */
+  const btn  = document.getElementById('hamburgerBtn');
+  const menu = document.getElementById('mobileMenu');
+  const links = menu.querySelectorAll('[data-mobile-link]');
+
+  function openMenu(){
+    btn.classList.add('is-open');
+    menu.classList.add('is-open');
+    btn.setAttribute('aria-expanded','true');
+    document.body.classList.add('no-scroll');
+  }
+  function closeMenu(){
+    btn.classList.remove('is-open');
+    menu.classList.remove('is-open');
+    btn.setAttribute('aria-expanded','false');
+    document.body.classList.remove('no-scroll');
+  }
+  function toggleMenu(e){
+    if(e) e.preventDefault();
+    menu.classList.contains('is-open') ? closeMenu() : openMenu();
+  }
+
+  if (btn) {
+    btn.addEventListener('click', toggleMenu);
+  }
+
+  links.forEach(function(link){
+    link.addEventListener('click', closeMenu);
+  });
+
+  /* ── Navbar scroll logic ── */
+  const nav = document.getElementById('mainNav');
+  window.addEventListener('scroll', () => {
+    if (window.scrollY > 60) {
+      nav.classList.add('scrolled');
+    } else {
+      nav.classList.remove('scrolled');
+    }
+  }, { passive: true });
+
+  /* ── Scroll reveal ── */
+  const revealObserver = new IntersectionObserver(function(entries){
+    entries.forEach(function(entry){
+      if(entry.isIntersecting){
+        entry.target.classList.add('visible');
+        revealObserver.unobserve(entry.target);
+      }
+    });
+  },{threshold:0.05, rootMargin:'0px 0px -20px 0px'});
+
+  document.querySelectorAll('.reveal').forEach(function(el){
+    revealObserver.observe(el);
+  });
+
+  /* ── Stats Number Counter ── */
+  const statNumbers = document.querySelectorAll('.stat-num');
+  const animationDuration = 2000; 
+
+  const animateValue = (obj, start, end, duration) => {
+      let startTimestamp = null;
+      const originalText = obj.innerHTML;
+      const prefixMatch = originalText.match(/^[^0-9]+/);
+      const suffixMatch = originalText.match(/[^0-9]+$/);
+      const prefix = prefixMatch ? prefixMatch[0] : '';
+      const suffix = suffixMatch ? suffixMatch[0] : '';
+
+      const step = (timestamp) => {
+          if (!startTimestamp) startTimestamp = timestamp;
+          const progress = Math.min((timestamp - startTimestamp) / duration, 1);
+          const currentValue = Math.floor(progress * (end - start) + start);
+          obj.innerHTML = prefix + currentValue + suffix;
+          
+          if (progress < 1) {
+              window.requestAnimationFrame(step);
+          } else {
+              obj.innerHTML = prefix + end + suffix; 
+          }
+      };
+      window.requestAnimationFrame(step);
+  };
+
+  const statObserver = new IntersectionObserver((entries, obs) => {
+      entries.forEach(entry => {
+          if (entry.isIntersecting) {
+              const target = entry.target;
+              const text = target.innerText;
+              const endValue = parseInt(text.replace(/[^0-9]/g, ''), 10);
+              
+              if (!isNaN(endValue)) {
+                  animateValue(target, 0, endValue, animationDuration);
+              }
+              obs.unobserve(target);
+          }
+      });
+  }, { threshold: 0.5 });
+
+  statNumbers.forEach(stat => { statObserver.observe(stat); });
+
+  /* ── Spotlight Effect ── */
+  const spotlightContainer = document.getElementById("spotlight-container");
+  if(spotlightContainer) {
+    spotlightContainer.addEventListener("mousemove", e => {
+      for(const card of document.querySelectorAll(".service-card")) {
+        const rect = card.getBoundingClientRect(),
+              x = e.clientX - rect.left,
+              y = e.clientY - rect.top;
+        card.style.setProperty("--mouse-x", `${x}px`);
+        card.style.setProperty("--mouse-y", `${y}px`);
+      }
+    });
+  }
+
+  /* ── FAQ Accordion ── */
+  document.querySelectorAll('.faq-item').forEach(function(item){
+    const question = item.querySelector('.faq-question');
+    const answer = item.querySelector('.faq-answer');
+    
+    question.addEventListener('click', function(){
+      const isOpen = item.classList.contains('open');
+
+      document.querySelectorAll('.faq-item.open').forEach(function(otherItem){
+        otherItem.classList.remove('open');
+        otherItem.querySelector('.faq-answer').style.maxHeight = null;
+      });
+
+      if(!isOpen) {
+        item.classList.add('open');
+        answer.style.maxHeight = answer.scrollHeight + 40 + "px"; 
+      }
+    });
+  });
+
+});
+</script>
+
+</body></html>

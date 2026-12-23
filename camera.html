@@ -1,0 +1,941 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>StreamLink · Cámara</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<script src="https://unpkg.com/peerjs@1.5.2/dist/peerjs.min.js"></script>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#05050e;--s1:#0a0a18;--s2:#0f0f1e;--s3:#151528;
+  --border:#ffffff0a;--border2:#ffffff14;--border3:#ffffff22;
+  --accent:#7c3aed;--accent2:#a78bfa;--accent-dim:#7c3aed18;
+  --red:#ef4444;--green:#10b981;--yellow:#f59e0b;--cyan:#06b6d4;--orange:#f97316;
+  --text:#eeeef8;--text2:#8888aa;--text3:#44445a;
+  --radius:14px;--radius-sm:10px;--radius-xs:6px;
+}
+html,body{height:100%;overflow:hidden;-webkit-tap-highlight-color:transparent;}
+body{background:var(--bg);color:var(--text);font-family:'Syne',sans-serif;
+  display:flex;flex-direction:column;position:relative;user-select:none;}
+body::before{content:'';position:fixed;inset:0;
+  background:radial-gradient(ellipse 80% 60% at 20% 10%,#7c3aed0c 0%,transparent 60%),
+             radial-gradient(ellipse 60% 40% at 80% 90%,#06b6d40a 0%,transparent 60%);
+  pointer-events:none;z-index:0;}
+
+/* ── TOPBAR ── */
+.topbar{display:flex;align-items:center;justify-content:space-between;padding:12px 16px;
+  padding-top:max(12px, env(safe-area-inset-top));
+  background:rgba(5,5,14,.92);border-bottom:1px solid var(--border2);
+  backdrop-filter:blur(20px);position:relative;z-index:100;flex-shrink:0;}
+.brand{display:flex;align-items:center;gap:8px;font-size:.72rem;font-weight:800;letter-spacing:.16em;text-transform:uppercase;}
+.brand-dot{width:7px;height:7px;border-radius:50%;background:var(--accent2);box-shadow:0 0 10px var(--accent);}
+.brand-name{color:var(--text2)}.brand-tag{color:var(--accent2)}
+.cam-id-badge{font-family:'JetBrains Mono',monospace;font-size:.7rem;font-weight:700;
+  padding:4px 12px;border-radius:999px;border:1px solid var(--border2);background:var(--s2);color:var(--text2);}
+.conn-badge{font-family:'JetBrains Mono',monospace;font-size:.6rem;font-weight:600;
+  padding:3px 10px;border-radius:999px;border:1px solid transparent;letter-spacing:.05em;}
+.conn-idle{color:var(--text3);border-color:var(--border2)}
+.conn-wait{color:var(--yellow);border-color:#f59e0b30;background:#f59e0b0a;animation:pulse 1.5s infinite}
+.conn-live{color:var(--green);border-color:#10b98130;background:#10b9810a}
+.conn-err{color:var(--red);border-color:#ef444430;background:#ef44440a}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.4}}
+
+/* ── MAIN ── */
+.main{flex:1;display:flex;flex-direction:column;position:relative;z-index:1;overflow:hidden;}
+.preview-wrap{flex:1;position:relative;background:#000;overflow:hidden;}
+#localVideo{width:100%;height:100%;object-fit:cover;display:block;}
+#localVideo.mirrored{transform:scaleX(-1);}
+
+/* HUD sobre preview */
+.hud-tl{position:absolute;top:12px;left:12px;display:flex;flex-direction:column;gap:6px;z-index:10;}
+.hud-tr{position:absolute;top:12px;right:12px;display:flex;flex-direction:column;gap:6px;align-items:flex-end;z-index:10;}
+.hud-bl{position:absolute;bottom:12px;left:12px;z-index:10;}
+.hud-br{position:absolute;bottom:12px;right:12px;z-index:10;}
+.hud-tag{font-family:'JetBrains Mono',monospace;font-size:.56rem;font-weight:600;
+  padding:3px 8px;border-radius:4px;background:rgba(0,0,0,.65);backdrop-filter:blur(6px);
+  border:1px solid rgba(255,255,255,.1);letter-spacing:.06em;}
+.hud-tag.live{color:var(--red);animation:pulse .8s infinite}
+.hud-tag.green{color:var(--green)}.hud-tag.yellow{color:var(--yellow)}.hud-tag.cyan{color:var(--cyan)}
+.hud-tag.white{color:#fff}.hud-tag.orange{color:var(--orange)}
+
+/* Overlay estados */
+.cam-overlay{position:absolute;inset:0;display:flex;flex-direction:column;
+  align-items:center;justify-content:center;gap:16px;background:rgba(5,5,14,.9);z-index:5;}
+.cam-overlay.hidden{display:none}
+.spinner{width:40px;height:40px;border:2px solid var(--border2);border-top-color:var(--accent2);
+  border-radius:50%;animation:spin .8s linear infinite;}
+@keyframes spin{to{transform:rotate(360deg)}}
+.overlay-txt{font-family:'JetBrains Mono',monospace;font-size:.75rem;color:var(--text3);text-align:center;line-height:1.7;}
+
+/* Recording flash overlay */
+.rec-flash{position:absolute;inset:0;border:3px solid var(--red);z-index:20;pointer-events:none;
+  opacity:0;transition:opacity .3s;border-radius:2px;}
+.rec-flash.active{opacity:1;animation:recpulse 1s infinite}
+@keyframes recpulse{0%,100%{opacity:.7}50%{opacity:.2}}
+
+/* ── CONTROLS BAR ── */
+.controls-bar{background:rgba(5,5,14,.96);border-top:1px solid var(--border2);
+  padding:14px 16px;padding-bottom:max(14px,env(safe-area-inset-bottom));
+  flex-shrink:0;display:flex;flex-direction:column;gap:10px;}
+
+.ctrl-row{display:flex;align-items:center;justify-content:center;gap:10px;}
+.ctrl-row.spread{justify-content:space-between;}
+
+/* Botones principales */
+.big-btn{width:60px;height:60px;border-radius:50%;border:2px solid var(--border2);
+  background:var(--s2);color:var(--text2);display:flex;flex-direction:column;align-items:center;
+  justify-content:center;gap:3px;cursor:pointer;transition:all .2s;flex-shrink:0;
+  font-family:'Syne',sans-serif;font-size:.52rem;font-weight:700;letter-spacing:.04em;}
+.big-btn svg{width:20px;height:20px;flex-shrink:0}
+.big-btn:active{transform:scale(.93)}
+.big-btn.on-green{border-color:var(--green);color:var(--green);background:#10b9810f;box-shadow:0 0 18px #10b98125}
+.big-btn.on-yellow{border-color:var(--yellow);color:var(--yellow);background:#f59e0b0f;box-shadow:0 0 18px #f59e0b25}
+.big-btn.on-red{border-color:var(--red);color:var(--red);background:#ef44440f;box-shadow:0 0 18px #ef444425;animation:pulse .8s infinite}
+.big-btn.on-cyan{border-color:var(--cyan);color:var(--cyan);background:#06b6d40f}
+.big-btn.accent{border-color:var(--accent);color:var(--accent2);background:var(--accent-dim)}
+.big-btn:disabled{opacity:.3;cursor:not-allowed}
+
+/* Botón central grande */
+.center-btn{width:72px;height:72px;font-size:.58rem;}
+
+/* Sliders */
+.slider-row{display:flex;align-items:center;gap:10px;}
+.slider-lbl{font-family:'JetBrains Mono',monospace;font-size:.55rem;color:var(--text3);width:32px;text-align:right;flex-shrink:0;}
+.slider-val{font-family:'JetBrains Mono',monospace;font-size:.55rem;color:var(--accent2);width:36px;flex-shrink:0;}
+input[type=range]{flex:1;height:3px;background:var(--s3);border-radius:999px;
+  outline:none;-webkit-appearance:none;cursor:pointer;}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:18px;height:18px;
+  background:var(--accent2);border-radius:50%;cursor:pointer;border:2px solid var(--bg);}
+
+/* Stats mini */
+.stats-row{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;}
+.stat-chip{font-family:'JetBrains Mono',monospace;font-size:.54rem;color:var(--text3);
+  background:var(--s2);border:1px solid var(--border);padding:3px 8px;border-radius:4px;}
+.stat-chip span{color:var(--text2);font-weight:600;}
+
+/* Toast */
+.toast{position:fixed;top:80px;left:50%;transform:translateX(-50%) translateY(-10px);
+  z-index:999;background:var(--s2);border:1px solid var(--border2);border-radius:var(--radius-sm);
+  padding:10px 18px;font-family:'JetBrains Mono',monospace;font-size:.68rem;color:var(--text);
+  box-shadow:0 4px 24px rgba(0,0,0,.5);opacity:0;transition:all .25s;pointer-events:none;
+  white-space:nowrap;max-width:90vw;text-align:center;}
+.toast.show{transform:translateX(-50%) translateY(0);opacity:1}
+.toast.success{border-left:3px solid var(--green);color:var(--green)}
+.toast.error{border-left:3px solid var(--red);color:var(--red)}
+.toast.info{border-left:3px solid var(--accent2);color:var(--accent2)}
+.toast.warn{border-left:3px solid var(--yellow);color:var(--yellow)}
+
+/* Setup screen */
+.setup-screen{position:fixed;inset:0;background:var(--bg);z-index:200;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  gap:24px;padding:32px;}
+.setup-screen.hidden{display:none}
+.setup-logo{display:flex;align-items:center;gap:10px;font-size:.8rem;font-weight:800;letter-spacing:.2em;text-transform:uppercase;}
+.setup-logo-dot{width:10px;height:10px;border-radius:50%;background:var(--accent2);box-shadow:0 0 14px var(--accent)}
+.setup-title{font-size:1.5rem;font-weight:800;color:var(--text);text-align:center;line-height:1.3}
+.setup-sub{font-family:'JetBrains Mono',monospace;font-size:.72rem;color:var(--text3);text-align:center;line-height:1.8;max-width:300px;}
+.setup-code-display{font-family:'JetBrains Mono',monospace;font-size:2.4rem;font-weight:700;
+  color:var(--accent2);letter-spacing:.25em;background:var(--s2);
+  border:1px solid var(--border2);border-radius:var(--radius);padding:16px 28px;
+  box-shadow:0 0 40px #7c3aed15;text-align:center;}
+.setup-code-lbl{font-family:'JetBrains Mono',monospace;font-size:.58rem;color:var(--text3);letter-spacing:.1em;text-transform:uppercase;text-align:center;}
+.setup-btn{background:var(--accent);color:#fff;border:none;border-radius:var(--radius);
+  padding:14px 32px;font-family:'Syne',sans-serif;font-size:.9rem;font-weight:700;
+  cursor:pointer;transition:all .2s;width:100%;max-width:280px;}
+.setup-btn:hover{background:var(--accent2);transform:translateY(-2px)}
+.setup-btn.secondary{background:var(--s2);color:var(--text2);border:1px solid var(--border2)}
+.perm-list{display:flex;flex-direction:column;gap:8px;width:100%;max-width:300px;}
+.perm-item{display:flex;align-items:center;gap:10px;padding:10px 14px;
+  background:var(--s2);border:1px solid var(--border);border-radius:var(--radius-sm);
+  font-family:'JetBrains Mono',monospace;font-size:.65rem;color:var(--text2);}
+.perm-icon{font-size:1rem;flex-shrink:0}
+.perm-status{margin-left:auto;font-size:.6rem;color:var(--text3);}
+.perm-status.ok{color:var(--green)}.perm-status.err{color:var(--red)}.perm-status.wait{color:var(--yellow)}
+</style>
+</head>
+<body>
+
+<!-- SETUP SCREEN -->
+<div class="setup-screen" id="setupScreen">
+  <div class="setup-logo">
+    <div class="setup-logo-dot"></div>
+    <span style="color:var(--text2)">Stream</span><span style="color:var(--accent2)">Link</span>
+    <span style="color:var(--text3);font-size:.6rem">CÁMARA</span>
+  </div>
+  <div>
+    <div class="setup-title">Tu código de cámara</div>
+    <div style="margin-top:6px" class="setup-code-lbl">Ingresá este código en el Admin</div>
+  </div>
+  <div class="setup-code-display" id="setupCodeDisplay">—————</div>
+  <div class="setup-code-lbl" id="setupCodeSub">Generando ID único…</div>
+
+  <div class="perm-list" id="permList">
+    <div class="perm-item"><span class="perm-icon">📷</span>Cámara y micrófono<span class="perm-status wait" id="p-cam">Pendiente</span></div>
+    <div class="perm-item"><span class="perm-icon">📍</span>Geolocalización<span class="perm-status wait" id="p-gps">Pendiente</span></div>
+    <div class="perm-item"><span class="perm-icon">🔋</span>Estado del hardware<span class="perm-status wait" id="p-hw">Pendiente</span></div>
+    <div class="perm-item"><span class="perm-icon">📡</span>Sensores de movimiento<span class="perm-status wait" id="p-mot">Pendiente</span></div>
+  </div>
+
+  <button class="setup-btn" id="setupStartBtn">Solicitar permisos e iniciar</button>
+  <button class="setup-btn secondary" id="setupSkipBtn">Iniciar sin todos los permisos</button>
+</div>
+
+<!-- TOPBAR -->
+<div class="topbar">
+  <div class="brand">
+    <div class="brand-dot"></div>
+    <span class="brand-name">Stream</span><span class="brand-tag">CAM</span>
+  </div>
+  <div class="cam-id-badge" id="camIdBadge">——</div>
+  <div class="conn-badge conn-idle" id="connBadge">OFFLINE</div>
+</div>
+
+<!-- MAIN PREVIEW -->
+<div class="main">
+  <div class="preview-wrap">
+    <video id="localVideo" autoplay playsinline muted></video>
+
+    <!-- Recording border -->
+    <div class="rec-flash" id="recFlash"></div>
+
+    <!-- HUD top-left -->
+    <div class="hud-tl">
+      <div class="hud-tag live" id="hudLive" style="display:none">● EN VIVO</div>
+      <div class="hud-tag on" id="hudAdmin" style="display:none;color:var(--accent2)">👁 ADMIN</div>
+      <div class="hud-tag yellow" id="hudRec" style="display:none">⏺ REC</div>
+    </div>
+
+    <!-- HUD top-right -->
+    <div class="hud-tr">
+      <div class="hud-tag green" id="hudGps" style="display:none">📍 GPS</div>
+      <div class="hud-tag yellow" id="hudTorch" style="display:none">⚡ FLASH</div>
+      <div class="hud-tag cyan" id="hudScreen" style="display:none">🖥 SCREEN</div>
+    </div>
+
+    <!-- HUD bottom-left: sensors -->
+    <div class="hud-bl">
+      <div id="sensorHud" style="display:flex;flex-direction:column;gap:4px;"></div>
+    </div>
+
+    <!-- HUD bottom-right: battery -->
+    <div class="hud-br">
+      <div class="hud-tag white" id="hudBattery" style="display:none"></div>
+    </div>
+
+    <!-- Overlay -->
+    <div class="cam-overlay" id="camOverlay">
+      <div class="spinner"></div>
+      <div class="overlay-txt" id="overlayTxt">Iniciando…<br>Esperando conexión del Admin</div>
+    </div>
+  </div>
+
+  <!-- CONTROLS -->
+  <div class="controls-bar">
+    <!-- Fila principal de botones -->
+    <div class="ctrl-row">
+
+      <!-- Voltear cámara -->
+      <button class="big-btn" id="btnFlip" title="Voltear cámara">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M7 16V4m0 0L3 8m4-4l4 4"/><path d="M17 8v12m0 0l4-4m-4 4l-4-4"/>
+        </svg>
+        Voltear
+      </button>
+
+      <!-- Flash / Linterna -->
+      <button class="big-btn" id="btnTorch" title="Flash">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/>
+        </svg>
+        Flash
+      </button>
+
+      <!-- Grabación local -->
+      <button class="big-btn center-btn" id="btnRec" title="Grabar">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3" fill="currentColor"/>
+        </svg>
+        Grabar
+      </button>
+
+      <!-- GPS -->
+      <button class="big-btn" id="btnGps" title="GPS">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0118 0z"/>
+          <circle cx="12" cy="10" r="3"/>
+        </svg>
+        GPS
+      </button>
+
+      <!-- Screen share -->
+      <button class="big-btn" id="btnScreen" title="Compartir pantalla">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <rect x="2" y="3" width="20" height="14" rx="2"/>
+          <path d="M8 21h8M12 17v4"/>
+        </svg>
+        Pantalla
+      </button>
+
+    </div>
+
+    <!-- Zoom slider -->
+    <div class="slider-row">
+      <span class="slider-lbl">ZOOM</span>
+      <input type="range" id="zoomSlider" min="1" max="8" step="0.1" value="1">
+      <span class="slider-val" id="zoomVal">1×</span>
+    </div>
+
+    <!-- Stats row -->
+    <div class="stats-row" id="statsRow">
+      <div class="stat-chip">CAM <span id="sc-cam">—</span></div>
+      <div class="stat-chip">BAT <span id="sc-bat">—</span></div>
+      <div class="stat-chip">GPS <span id="sc-gps">—</span></div>
+      <div class="stat-chip">ROT <span id="sc-rot">—</span></div>
+    </div>
+
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ═══════════════════════════════════════════
+//  STREAMLINK CAMERA CLIENT  v2.0
+//  Todos los permisos + comandos remotos
+// ═══════════════════════════════════════════
+
+// ── ESTADO ──
+let myPeer       = null;
+let myId         = null;
+let localStream  = null;       // stream de cámara activo
+let screenStream = null;       // stream de pantalla si está activo
+let adminConn    = null;       // DataConnection con el admin
+let adminCall    = null;       // MediaConnection activa
+let currentFacing = 'environment';
+let torchTrack   = null;
+let torchOn      = false;
+let gpsWatchId   = null;
+let gpsActive    = false;
+let lastGps      = null;
+let mediaRecorder = null;
+let recChunks    = [];
+let isRecording  = false;
+let batteryObj   = null;
+let sensorActive = { accel: false, gyro: false, orient: false };
+
+// Canvas + OffscreenContext para overlay de brillo
+let brightnessCanvas = null;
+let brightnessCtx    = null;
+let brightnessVal    = 1;
+let zoomVal_         = 1;
+let animFrameId      = null;
+
+// ── UTILS ──
+function toast(msg, type = 'info', dur = 3000) {
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.className = 'toast show ' + type;
+  clearTimeout(el._t);
+  el._t = setTimeout(() => { el.className = 'toast'; }, dur);
+}
+function setConnBadge(txt, cls) {
+  const el = document.getElementById('connBadge');
+  el.textContent = txt;
+  el.className = 'conn-badge ' + cls;
+}
+function showHud(id, show) {
+  const el = document.getElementById(id);
+  if (el) el.style.display = show ? '' : 'none';
+}
+
+// ── SETUP: Generar ID ──
+function generateId() {
+  // ID de 5 dígitos único basado en timestamp + random
+  const base = (Date.now() % 100000).toString().padStart(5, '0');
+  // Mezcla los dígitos con random para unicidad
+  const rand = Math.floor(Math.random() * 10000).toString().padStart(4, '0');
+  const raw  = parseInt(base) ^ parseInt(rand);
+  return (raw % 100000).toString().padStart(5, '0');
+}
+
+// ── INIT PEER ──
+function initPeer(id) {
+  myPeer = new Peer(id, {
+    config: {
+      iceServers: [
+        { urls: 'stun:stun.l.google.com:19302' },
+        { urls: 'stun:stun1.l.google.com:19302' },
+      ]
+    },
+    debug: 0
+  });
+
+  myPeer.on('open', peerId => {
+    myId = peerId;
+    document.getElementById('camIdBadge').textContent = peerId;
+    document.getElementById('setupCodeDisplay').textContent = peerId;
+    document.getElementById('setupCodeSub').textContent = 'Código listo — ingresalo en el Admin';
+    setConnBadge('ESPERANDO', 'conn-wait');
+  });
+
+  myPeer.on('connection', dc => {
+    adminConn = dc;
+    dc.on('open', () => {
+      setConnBadge('ADMIN OK', 'conn-live');
+      // Enviar info del dispositivo inmediatamente
+      sendDeviceInfo();
+      if (gpsActive && lastGps) sendGps(lastGps);
+    });
+    dc.on('data', raw => {
+      try {
+        const msg = typeof raw === 'string' ? JSON.parse(raw) : raw;
+        handleCommand(msg);
+      } catch (e) {}
+    });
+    dc.on('close', () => {
+      adminConn = null;
+      setConnBadge('ESPERANDO', 'conn-wait');
+      showHud('hudAdmin', false);
+    });
+    dc.on('error', () => {});
+  });
+
+  myPeer.on('call', call => {
+    adminCall = call;
+    const streamToSend = screenStream || localStream;
+    call.answer(streamToSend || new MediaStream());
+    call.on('stream', () => {
+      // Stream vacío del admin — no lo usamos
+    });
+    call.on('close', () => {
+      adminCall = null;
+      showHud('hudLive', false);
+      showHud('hudAdmin', false);
+      document.getElementById('camOverlay').classList.remove('hidden');
+      document.getElementById('overlayTxt').textContent = 'Admin desconectado\nEsperando reconexión…';
+      setConnBadge('ESPERANDO', 'conn-wait');
+    });
+    showHud('hudLive', true);
+    showHud('hudAdmin', true);
+    document.getElementById('camOverlay').classList.add('hidden');
+    setConnBadge('EN VIVO', 'conn-live');
+    toast('Admin conectado — transmitiendo', 'success');
+  });
+
+  myPeer.on('error', err => {
+    if (err.type === 'unavailable-id') {
+      // ID ocupado → generar otro
+      const newId = generateId();
+      setTimeout(() => initPeer(newId), 500);
+    }
+  });
+}
+
+// ── PERMISOS Y STREAMS ──
+async function requestCamera(facing) {
+  currentFacing = facing;
+  const constraints = {
+    video: {
+      facingMode: { ideal: facing },
+      width:  { ideal: 1920 },
+      height: { ideal: 1080 },
+      frameRate: { ideal: 30 }
+    },
+    audio: {
+      echoCancellation: true,
+      noiseSuppression: true,
+      sampleRate: 44100
+    }
+  };
+  try {
+    if (localStream) localStream.getTracks().forEach(t => t.stop());
+    localStream = await navigator.mediaDevices.getUserMedia(constraints);
+    document.getElementById('localVideo').srcObject = localStream;
+    torchTrack = localStream.getVideoTracks()[0] || null;
+    document.getElementById('p-cam').textContent = '✓ OK';
+    document.getElementById('p-cam').className   = 'perm-status ok';
+    applyZoomToTrack(zoomVal_);
+    return true;
+  } catch (e) {
+    document.getElementById('p-cam').textContent = '✗ Denegado';
+    document.getElementById('p-cam').className   = 'perm-status err';
+    return false;
+  }
+}
+
+async function requestGps() {
+  return new Promise(resolve => {
+    if (!navigator.geolocation) {
+      document.getElementById('p-gps').textContent = '✗ N/A';
+      document.getElementById('p-gps').className = 'perm-status err';
+      resolve(false); return;
+    }
+    navigator.geolocation.getCurrentPosition(
+      pos => {
+        document.getElementById('p-gps').textContent = '✓ OK';
+        document.getElementById('p-gps').className = 'perm-status ok';
+        resolve(true);
+      },
+      err => {
+        document.getElementById('p-gps').textContent = err.code === 1 ? '✗ Denegado' : '✗ Error';
+        document.getElementById('p-gps').className = 'perm-status err';
+        resolve(false);
+      },
+      { enableHighAccuracy: true, timeout: 8000 }
+    );
+  });
+}
+
+async function requestHardware() {
+  let ok = false;
+  // Batería
+  if (navigator.getBattery) {
+    try {
+      batteryObj = await navigator.getBattery();
+      batteryObj.addEventListener('levelchange',    updateBatteryHud);
+      batteryObj.addEventListener('chargingchange', updateBatteryHud);
+      updateBatteryHud();
+      ok = true;
+    } catch(e) {}
+  }
+  // Screen orientation
+  if (screen.orientation) ok = true;
+
+  document.getElementById('p-hw').textContent = ok ? '✓ OK' : '~ Parcial';
+  document.getElementById('p-hw').className   = 'perm-status ' + (ok ? 'ok' : 'wait');
+  return ok;
+}
+
+function requestSensors() {
+  let ok = false;
+  if (typeof DeviceMotionEvent !== 'undefined') {
+    // iOS 13+ requiere permiso explícito
+    if (typeof DeviceMotionEvent.requestPermission === 'function') {
+      DeviceMotionEvent.requestPermission().then(r => {
+        if (r === 'granted') { startMotionListeners(); ok = true; }
+      }).catch(() => {});
+    } else {
+      startMotionListeners(); ok = true;
+    }
+  }
+  document.getElementById('p-mot').textContent = ok ? '✓ OK' : '~ Limitado';
+  document.getElementById('p-mot').className   = 'perm-status ' + (ok ? 'ok' : 'wait');
+  return ok;
+}
+
+function startMotionListeners() {
+  sensorActive.accel = true;
+  window.addEventListener('devicemotion', e => {
+    const a = e.accelerationIncludingGravity;
+    if (!a) return;
+    const x = (a.x || 0).toFixed(1);
+    const y = (a.y || 0).toFixed(1);
+    const z = (a.z || 0).toFixed(1);
+    document.getElementById('sc-rot').textContent = `${x}/${y}/${z}`;
+    updateSensorHud(x, y, z);
+  });
+  window.addEventListener('deviceorientation', e => {
+    sensorActive.orient = true;
+    const alpha = e.alpha ? e.alpha.toFixed(0) : '—';
+    const beta  = e.beta  ? e.beta.toFixed(0)  : '—';
+    const gamma = e.gamma ? e.gamma.toFixed(0)  : '—';
+    // Enviar al admin si está conectado
+    if (adminConn && adminConn.open) {
+      try { adminConn.send(JSON.stringify({ type: 'sensor', alpha, beta, gamma })); } catch(e) {}
+    }
+  });
+}
+
+let sensorHudTimer = null;
+function updateSensorHud(x, y, z) {
+  const hud = document.getElementById('sensorHud');
+  hud.innerHTML = `
+    <div class="hud-tag cyan">X ${x}m/s²</div>
+    <div class="hud-tag cyan">Y ${y}m/s²</div>
+    <div class="hud-tag cyan">Z ${z}m/s²</div>`;
+  clearTimeout(sensorHudTimer);
+  sensorHudTimer = setTimeout(() => { hud.innerHTML = ''; }, 3000);
+}
+
+function updateBatteryHud() {
+  if (!batteryObj) return;
+  const pct  = Math.round(batteryObj.level * 100);
+  const chg  = batteryObj.charging ? '⚡' : '🔋';
+  const cls  = pct > 20 ? 'green' : 'orange';
+  const hudEl = document.getElementById('hudBattery');
+  hudEl.textContent = `${chg} ${pct}%`;
+  hudEl.style.display = '';
+  hudEl.className = `hud-tag ${cls}`;
+  document.getElementById('sc-bat').textContent = `${pct}%${batteryObj.charging ? '+' : ''}`;
+}
+
+// ── DEVICE INFO ──
+function gatherDeviceInfo() {
+  const ua = navigator.userAgent;
+  let browser = 'Desconocido';
+  if (/Chrome\//.test(ua) && !/Chromium|Edge/.test(ua)) browser = 'Chrome ' + (ua.match(/Chrome\/([\d.]+)/)?.[1] || '');
+  else if (/Firefox\//.test(ua)) browser = 'Firefox ' + (ua.match(/Firefox\/([\d.]+)/)?.[1] || '');
+  else if (/Safari\//.test(ua) && !/Chrome/.test(ua)) browser = 'Safari ' + (ua.match(/Version\/([\d.]+)/)?.[1] || '');
+  else if (/Edg\//.test(ua)) browser = 'Edge ' + (ua.match(/Edg\/([\d.]+)/)?.[1] || '');
+
+  let os = 'Desconocido';
+  if (/iPhone|iPad|iPod/.test(ua))  os = 'iOS';
+  else if (/Android/.test(ua))      os = 'Android ' + (ua.match(/Android ([\d.]+)/)?.[1] || '');
+  else if (/Windows/.test(ua))      os = 'Windows';
+  else if (/Mac OS X/.test(ua))     os = 'macOS';
+  else if (/Linux/.test(ua))        os = 'Linux';
+
+  let conn = '—';
+  const nc = navigator.connection || navigator.mozConnection || navigator.webkitConnection;
+  if (nc) conn = `${nc.effectiveType || nc.type || '?'} ${nc.downlink ? nc.downlink + 'Mbps' : ''}`.trim();
+
+  return {
+    platform: navigator.platform || '—',
+    browser,
+    os,
+    screen:   `${screen.width}×${screen.height} @${window.devicePixelRatio}x`,
+    memory:   navigator.deviceMemory   || null,
+    cores:    navigator.hardwareConcurrency || null,
+    conn,
+    lang:     navigator.language,
+    tz:       Intl.DateTimeFormat().resolvedOptions().timeZone,
+    touch:    navigator.maxTouchPoints,
+    online:   navigator.onLine,
+    battery:  batteryObj ? Math.round(batteryObj.level * 100) + '%' : null,
+    charging: batteryObj ? batteryObj.charging : null,
+  };
+}
+
+function sendDeviceInfo() {
+  if (!adminConn || !adminConn.open) return;
+  try {
+    adminConn.send(JSON.stringify({ type: 'deviceInfo', ...gatherDeviceInfo() }));
+  } catch(e) {}
+}
+
+// ── GPS ──
+function startGps() {
+  if (!navigator.geolocation) { toast('GPS no disponible', 'error'); return; }
+  gpsActive = true;
+  showHud('hudGps', true);
+  document.getElementById('btnGps').classList.add('on-green');
+  document.getElementById('sc-gps').textContent = 'ON';
+
+  gpsWatchId = navigator.geolocation.watchPosition(
+    pos => {
+      lastGps = {
+        lat:  pos.coords.latitude,
+        lng:  pos.coords.longitude,
+        acc:  pos.coords.accuracy,
+        alt:  pos.coords.altitude,
+        spd:  pos.coords.speed,
+        head: pos.coords.heading,
+        ts:   pos.timestamp,
+      };
+      sendGps(lastGps);
+      document.getElementById('sc-gps').textContent =
+        `${(+lastGps.lat).toFixed(4)}, ${(+lastGps.lng).toFixed(4)}`;
+    },
+    err => { toast('GPS: ' + err.message, 'warn'); },
+    { enableHighAccuracy: true, maximumAge: 1000, timeout: 10000 }
+  );
+}
+
+function stopGps() {
+  if (gpsWatchId !== null) { navigator.geolocation.clearWatch(gpsWatchId); gpsWatchId = null; }
+  gpsActive = false;
+  lastGps   = null;
+  showHud('hudGps', false);
+  document.getElementById('btnGps').classList.remove('on-green');
+  document.getElementById('sc-gps').textContent = '—';
+  sendGpsStop();
+}
+
+function sendGps(data) {
+  if (!adminConn || !adminConn.open) return;
+  try { adminConn.send(JSON.stringify({ type: 'gps', active: true, ...data })); } catch(e) {}
+}
+function sendGpsStop() {
+  if (!adminConn || !adminConn.open) return;
+  try { adminConn.send(JSON.stringify({ type: 'gps', active: false })); } catch(e) {}
+}
+
+// ── TORCH ──
+async function toggleTorch(on) {
+  if (!torchTrack) { sendCmdAck('torch', null, 'Sin acceso a la cámara'); return; }
+  const caps = torchTrack.getCapabilities?.() || {};
+  if (!caps.torch) { sendCmdAck('torch', null, 'Flash no disponible en este dispositivo'); return; }
+  try {
+    await torchTrack.applyConstraints({ advanced: [{ torch: on }] });
+    torchOn = on;
+    showHud('hudTorch', on);
+    document.getElementById('btnTorch').className = 'big-btn' + (on ? ' on-yellow' : '');
+    document.getElementById('btnTorch').children[1].textContent = on ? 'ON' : 'Flash';
+    sendCmdAck('torch', on);
+  } catch(e) {
+    sendCmdAck('torch', null, 'Error al controlar flash');
+  }
+}
+
+// ── VOLTEAR CÁMARA ──
+async function flipCamera() {
+  currentFacing = currentFacing === 'environment' ? 'user' : 'environment';
+  const vid = document.getElementById('localVideo');
+  vid.className = currentFacing === 'user' ? 'mirrored' : '';
+  const ok = await requestCamera(currentFacing);
+  if (ok) {
+    // Reemplazar track en la llamada activa
+    if (adminCall && adminCall.peerConnection) {
+      const newTrack = localStream.getVideoTracks()[0];
+      const senders  = adminCall.peerConnection.getSenders();
+      const vSender  = senders.find(s => s.track && s.track.kind === 'video');
+      if (vSender && newTrack) vSender.replaceTrack(newTrack).catch(() => {});
+    }
+    document.getElementById('sc-cam').textContent = currentFacing === 'user' ? 'Front' : 'Back';
+    sendCmdAck('flip');
+    toast(`Cámara: ${currentFacing === 'user' ? 'Frontal' : 'Trasera'}`, 'info');
+  } else {
+    sendCmdAck('flip', null, 'Error al voltear');
+  }
+}
+
+// ── ZOOM ──
+async function applyZoomToTrack(zv) {
+  zoomVal_ = zv;
+  document.getElementById('zoomSlider').value = zv;
+  document.getElementById('zoomVal').textContent = zv.toFixed(1) + '×';
+  if (!torchTrack) return;
+  const caps = torchTrack.getCapabilities?.() || {};
+  if (caps.zoom) {
+    try {
+      const clamped = Math.min(Math.max(zv, caps.zoom.min || 1), caps.zoom.max || 8);
+      await torchTrack.applyConstraints({ advanced: [{ zoom: clamped }] });
+    } catch(e) {
+      // Si falla en hardware, usamos CSS transform
+      document.getElementById('localVideo').style.transform = `scale(${zv})`;
+    }
+  } else {
+    document.getElementById('localVideo').style.transform = `scale(${zv})`;
+  }
+}
+
+// ── GRABACIÓN LOCAL ──
+function startRecording() {
+  if (!localStream) { sendCmdAck('record_start', null, 'Sin stream activo'); return; }
+  recChunks = [];
+  try {
+    mediaRecorder = new MediaRecorder(localStream, { mimeType: 'video/webm;codecs=vp9,opus' });
+  } catch(e) {
+    try { mediaRecorder = new MediaRecorder(localStream); } catch(e2) {
+      sendCmdAck('record_start', null, 'MediaRecorder no disponible'); return;
+    }
+  }
+  mediaRecorder.ondataavailable = e => { if (e.data.size > 0) recChunks.push(e.data); };
+  mediaRecorder.onstop = saveRecording;
+  mediaRecorder.start(1000);
+  isRecording = true;
+  document.getElementById('recFlash').classList.add('active');
+  showHud('hudRec', true);
+  document.getElementById('btnRec').classList.add('on-red');
+  sendCmdAck('record_start');
+  toast('Grabación iniciada', 'success');
+}
+
+function stopRecording() {
+  if (mediaRecorder && mediaRecorder.state !== 'inactive') {
+    mediaRecorder.stop();
+  }
+  isRecording = false;
+  document.getElementById('recFlash').classList.remove('active');
+  showHud('hudRec', false);
+  document.getElementById('btnRec').classList.remove('on-red');
+  sendCmdAck('record_stop');
+}
+
+function saveRecording() {
+  const blob = new Blob(recChunks, { type: 'video/webm' });
+  const url  = URL.createObjectURL(blob);
+  const a    = document.createElement('a');
+  a.href     = url;
+  a.download = `streamlink-rec-${myId}-${Date.now()}.webm`;
+  a.click();
+  URL.revokeObjectURL(url);
+  toast('Grabación guardada', 'success');
+}
+
+// ── SCREEN SHARE ──
+async function toggleScreenShare() {
+  if (screenStream) {
+    // Desactivar
+    screenStream.getTracks().forEach(t => t.stop());
+    screenStream = null;
+    showHud('hudScreen', false);
+    document.getElementById('btnScreen').classList.remove('on-cyan');
+    // Volver a cámara
+    if (adminCall && adminCall.peerConnection) {
+      const vTrack  = localStream?.getVideoTracks()[0];
+      const senders = adminCall.peerConnection.getSenders();
+      const vSender = senders.find(s => s.track?.kind === 'video');
+      if (vSender && vTrack) vSender.replaceTrack(vTrack).catch(() => {});
+    }
+    toast('Screen share detenido', 'info');
+    return;
+  }
+  if (!navigator.mediaDevices.getDisplayMedia) {
+    toast('Screen share no disponible', 'error'); return;
+  }
+  try {
+    screenStream = await navigator.mediaDevices.getDisplayMedia({
+      video: { frameRate: 30 }, audio: true
+    });
+    screenStream.getVideoTracks()[0].onended = () => {
+      screenStream = null;
+      showHud('hudScreen', false);
+      document.getElementById('btnScreen').classList.remove('on-cyan');
+    };
+    // Reemplazar track en llamada
+    if (adminCall && adminCall.peerConnection) {
+      const scTrack = screenStream.getVideoTracks()[0];
+      const senders = adminCall.peerConnection.getSenders();
+      const vSender = senders.find(s => s.track?.kind === 'video');
+      if (vSender && scTrack) vSender.replaceTrack(scTrack).catch(() => {});
+    }
+    showHud('hudScreen', true);
+    document.getElementById('btnScreen').classList.add('on-cyan');
+    toast('Compartiendo pantalla', 'success');
+  } catch(e) {
+    toast('Screen share cancelado', 'warn');
+  }
+}
+
+// ── MANEJAR COMANDOS REMOTOS ──
+function handleCommand(msg) {
+  if (msg.type !== 'cmd') return;
+  switch (msg.action) {
+    case 'flip':
+      flipCamera();
+      break;
+    case 'torch':
+      toggleTorch(!!msg.value);
+      break;
+    case 'gps_start':
+      if (!gpsActive) startGps();
+      sendCmdAck('gps_start', true, null, { active: true });
+      break;
+    case 'gps_stop':
+      if (gpsActive) stopGps();
+      sendCmdAck('gps_stop', false, null, { active: false });
+      break;
+    case 'zoom':
+      applyZoomToTrack(parseFloat(msg.value) || 1);
+      sendCmdAck('zoom', msg.value);
+      break;
+    case 'brightness':
+      brightnessVal = parseFloat(msg.value) || 1;
+      document.getElementById('localVideo').style.filter = `brightness(${brightnessVal})`;
+      sendCmdAck('brightness', msg.value);
+      break;
+    case 'record_start':
+      if (!isRecording) startRecording();
+      break;
+    case 'record_stop':
+      if (isRecording) stopRecording();
+      break;
+    case 'snapshot':
+      // Admin pide snapshot — respondemos con un frame como base64
+      captureAndSendSnapshot();
+      break;
+  }
+}
+
+function sendCmdAck(action, value, error, extra) {
+  if (!adminConn || !adminConn.open) return;
+  const msg = { type: 'cmdAck', action };
+  if (value     !== undefined) msg.value  = value;
+  if (error     !== undefined) msg.error  = error;
+  if (extra)     Object.assign(msg, extra);
+  try { adminConn.send(JSON.stringify(msg)); } catch(e) {}
+}
+
+function captureAndSendSnapshot() {
+  const vid = document.getElementById('localVideo');
+  if (!vid || !vid.videoWidth) return;
+  const canvas = document.createElement('canvas');
+  canvas.width  = Math.min(vid.videoWidth, 1280);
+  canvas.height = Math.min(vid.videoHeight, 720);
+  canvas.getContext('2d').drawImage(vid, 0, 0, canvas.width, canvas.height);
+  const data = canvas.toDataURL('image/jpeg', 0.85);
+  if (adminConn && adminConn.open) {
+    try { adminConn.send(JSON.stringify({ type: 'snapshot', data })); } catch(e) {}
+  }
+}
+
+// ── SETUP FLOW ──
+async function doSetup() {
+  document.getElementById('setupStartBtn').disabled = true;
+  document.getElementById('setupStartBtn').textContent = 'Solicitando permisos…';
+
+  await requestCamera('environment');
+  await requestGps();
+  await requestHardware();
+  requestSensors();
+
+  document.getElementById('sc-cam').textContent = 'Back';
+  document.getElementById('setupStartBtn').textContent = '✓ Listo — Iniciando';
+
+  setTimeout(() => {
+    document.getElementById('setupScreen').classList.add('hidden');
+    // Actualizar overlay
+    document.getElementById('overlayTxt').textContent = 'Cámara lista\nEsperando conexión del Admin';
+    document.getElementById('camOverlay').classList.remove('hidden');
+  }, 800);
+}
+
+document.getElementById('setupStartBtn').addEventListener('click', doSetup);
+document.getElementById('setupSkipBtn').addEventListener('click', async () => {
+  await requestCamera('environment');
+  document.getElementById('setupScreen').classList.add('hidden');
+});
+
+// ── BOTONES UI ──
+document.getElementById('btnFlip').addEventListener('click', flipCamera);
+document.getElementById('btnTorch').addEventListener('click', () => toggleTorch(!torchOn));
+document.getElementById('btnGps').addEventListener('click', () => {
+  if (gpsActive) stopGps(); else startGps();
+});
+document.getElementById('btnScreen').addEventListener('click', toggleScreenShare);
+document.getElementById('btnRec').addEventListener('click', () => {
+  if (isRecording) stopRecording(); else startRecording();
+});
+
+document.getElementById('zoomSlider').addEventListener('input', e => {
+  applyZoomToTrack(parseFloat(e.target.value));
+});
+
+// ── INIT ──
+const myId_ = generateId();
+document.getElementById('setupCodeDisplay').textContent = myId_;
+document.getElementById('setupCodeSub').textContent = 'Generando peer…';
+initPeer(myId_);
+
+// Online/offline
+window.addEventListener('online',  () => { if (adminConn) sendDeviceInfo(); });
+window.addEventListener('offline', () => { toast('Conexión perdida', 'warn'); });
+
+// Wake lock para mantener pantalla activa
+(async () => {
+  if ('wakeLock' in navigator) {
+    try {
+      await navigator.wakeLock.request('screen');
+    } catch(e) {}
+  }
+})();
+</script>
+</body>
+</html>
